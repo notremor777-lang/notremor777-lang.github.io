@@ -1,0 +1,1294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Flat knot patterns</title>
+<meta name="claude:search" content="A pattern maker for decorative flat knots and rope mats. Pick a knot from a picture catalog, set the finished size in inches, the cord thickness and how many times it goes around, and save a full-size PDF split across letter sheets to pin cord onto. Shows overs and unders, cord length and a color for each cord. Also traces a knot from a photo. Covers Turk's heads, Ocean Plait, Carrick and Celtic mats.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#10151c);--ink:light-dark(#16202b,#eef1f4);--soft:light-dark(#566270,#a9b4c0);--line:light-dark(#d9dcdf,#2f3843);--panel:light-dark(#f3f3f1,#1a212a);--board:light-dark(#1b4d9b,#143a78);--red:#c8281e;--link:light-dark(#1b4d9b,#8fb8ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:12px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,"Helvetica Neue",Arial,sans-serif;overflow-x:clip}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(28px,4vw,38px);line-height:1.05;font-weight:800;letter-spacing:-.01em}h2{font-size:clamp(24px,3vw,32px);line-height:1.1;font-weight:800}h3{font-size:18px;line-height:1.25;font-weight:800}
+button,input,select{font:inherit;color:inherit}
+button{min-height:44px;padding:8px 14px;border:1px solid var(--line);border-radius:6px;background:var(--bg);font-weight:600;cursor:pointer}
+button:hover{border-color:var(--soft)}button:disabled{opacity:.45;cursor:default}
+.go{background:var(--red);border-color:var(--red);color:#fff}.go:hover{background:#a81e15;border-color:#a81e15}
+input:not([type=checkbox]):not([type=file]),select{width:100%;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);font-size:16px}
+input[type=checkbox]{width:20px;height:20px;accent-color:var(--red);flex:none;margin:0}
+:focus-visible{outline:3px solid light-dark(#f0a400,#ffc94d);outline-offset:2px}
+label{display:block;font-weight:600;font-size:15px}.tick{display:flex;gap:10px;align-items:center;min-height:36px;font-weight:400;font-size:16px}
+.small{font-size:14px;color:var(--soft)}[hidden]{display:none!important}.wrap{max-width:1320px;margin:auto;padding-inline:16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header .wrap{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between;padding-block:16px}
+header nav{display:flex;flex-wrap:wrap;gap:8px}
+</style>
+<header><div class="wrap">
+  <h1>Flat knot patterns</h1>
+  <nav><button id="toKnots" type="button">Choose a knot</button><button id="toTrace" type="button">Trace a knot from a picture</button></nav>
+</div></header>
+
+<style>
+#bench{background:var(--board)}
+#bench .wrap{display:grid;gap:0;padding:0;max-width:none}
+#boardBox{position:relative;color:#fff}
+#boardScroll{overflow:auto;height:min(60vh,92vw,560px);display:flex}
+#board{display:block;margin:auto;flex:none;width:100%;height:100%}
+#zoom{position:absolute;right:12px;bottom:12px;display:flex;gap:6px}
+#zoom button{width:44px;padding:0;background:#fff;color:#16202b;border-color:#fff;font-size:20px;line-height:1}
+#panel{background:var(--bg);padding:20px 16px 28px;display:grid;gap:18px;align-content:start}
+#panel .row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.step{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;margin-top:4px}
+.step button{padding:0;font-size:20px;line-height:1}.step button:first-child{border-radius:6px 0 0 6px}.step button:last-child{border-radius:0 6px 6px 0}
+.step input:not([type=checkbox]):not([type=file]){border-radius:0;border-inline:0;text-align:center;font-weight:600}
+#panel label>input:not([type=checkbox]),#panel label>select{margin-top:4px;font-weight:400}
+#fit{border-radius:8px;padding:12px 14px;background:var(--panel);display:grid;gap:8px}
+#fit .acts,.acts{display:flex;flex-wrap:wrap;gap:8px}
+#fit.bad{background:light-dark(#fde8e5,#4a1c18)}
+#sum{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.5fr) minmax(0,.8fr);gap:12px;border-top:2px solid var(--ink);padding-top:14px}
+#sum b{display:block;font-size:24px;line-height:1.1;font-weight:800}
+#cords{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:4px 16px}
+#cords li{display:flex;gap:10px;align-items:center;font-size:15px}#cords i{width:28px;height:5px;border-radius:3px;flex:none}
+#save{font-size:18px;min-height:54px;width:100%}
+@media(min-width:900px){#bench .wrap{grid-template-columns:minmax(0,1fr) 400px}#boardScroll{height:100%}#boardBox{position:sticky;top:0;height:min(100vh,820px);align-self:start}#panel{padding:22px 24px 28px}}
+</style>
+<main>
+<section id="bench" aria-label="Pattern and settings"><div class="wrap">
+  <div id="boardBox">
+    <div id="boardScroll"><svg id="board" role="img" aria-label="Pattern laid out on letter sheets"></svg></div>
+    <div id="zoom"><button id="zoomOut" type="button" aria-label="Zoom out">&minus;</button><button id="zoomIn" type="button" aria-label="Zoom in">+</button></div>
+  </div>
+  <div id="panel">
+    <div><h2 id="name" tabindex="-1">Ocean Plait mat</h2><p id="note" class="small" style="margin-top:4px"></p></div>
+    <div id="counts" class="row"></div>
+    <div id="oneCord" hidden></div>
+    <div>
+      <div class="row">
+        <label for="w">Finished width, inches<input id="w" type="number" inputmode="decimal" min="1" max="96" step="0.25"></label>
+        <label for="h">Finished height, inches<input id="h" type="number" inputmode="decimal" min="1" max="96" step="0.25"></label>
+      </div>
+      <label class="tick" for="lock"><input id="lock" type="checkbox" checked>Keep the knot&rsquo;s natural proportions</label>
+    </div>
+    <div class="row">
+      <label for="dia">Cord thickness<select id="dia"></select></label>
+      <div><label for="times">Times around</label><div class="step"><button type="button" data-step="times" data-by="-1" aria-label="Fewer times around">&minus;</button><input id="times" type="number" inputmode="numeric" min="1" max="12" step="1"><button type="button" data-step="times" data-by="1" aria-label="More times around">+</button></div></div>
+      <label for="diaOther" id="diaOtherBox" hidden>Thickness, inches<input id="diaOther" type="number" inputmode="decimal" min="0.02" max="3" step="0.01"></label>
+    </div>
+    <div id="fit" role="status"><p id="fitText"></p><div class="acts" id="fitActs"></div></div>
+    <div id="sum"><div><b id="sSheets"></b><span class="small" id="sSheetsL">letter sheets</span></div><div><b id="sCord"></b><span class="small">of cord to cut</span></div><div><b id="sCross"></b><span class="small">crossings</span></div></div>
+    <div><ul id="cords"></ul>
+      <label for="extra" style="margin-top:10px">Spare cord for tying and ends<select id="extra"><option value="0">None</option><option value="10">10% extra</option><option value="15">15% extra</option><option value="25">25% extra</option><option value="40">40% extra</option></select></label></div>
+    <div>
+      <label class="tick" for="every"><input id="every" type="checkbox">Draw a line for every time around</label>
+      <label class="tick" for="flip"><input id="flip" type="checkbox">Swap overs and unders</label>
+      <label class="tick" for="grid"><input id="grid" type="checkbox">Print a 1 inch grid behind the pattern</label>
+    </div>
+    <div><button id="save" class="go" type="button">Save PDF</button><p id="saveMsg" class="small" role="status" style="margin-top:8px"></p></div>
+  </div>
+</div></section>
+
+<style>
+#trace{background:light-dark(#ffe9a8,#4a3a08);padding-block:28px 36px}
+#trace .wrap{display:grid;gap:18px}
+#tHead{display:flex;gap:16px;justify-content:space-between;align-items:start}
+#tGrid{display:grid;gap:18px}
+#stage{overflow:auto;background:#fff;border-radius:8px;height:min(70vh,640px)}
+#stage svg{display:block;touch-action:pan-x pan-y;cursor:crosshair}
+#stage .pt{cursor:grab;touch-action:none}
+#tSide{display:grid;gap:14px;align-content:start}
+#tOut{background:#fff;border-radius:8px;display:grid;place-items:center;aspect-ratio:4/3;padding:12px}
+#tOut svg{width:100%;height:100%}
+#trace button:not(.go){background:var(--bg)}
+#trace ol{margin:0;padding-left:20px;max-width:65ch}
+@media(min-width:900px){#tGrid{grid-template-columns:minmax(0,1fr) 340px}}
+</style>
+<section id="trace" hidden aria-label="Trace a knot"><div class="wrap">
+  <div id="tHead"><div><h2>Trace a knot from a picture</h2></div><button id="tClose" type="button">Close</button></div>
+  <ol>
+    <li>Add a photo or scan of the knot. The picture stays on this device.</li>
+    <li>Start on a clear stretch of cord, away from a crossing. Tap along the cord in the order it runs, a few taps for each curve. Tap the first point again to close the loop.</li>
+    <li>Drag any point to adjust it. Overs and unders are worked out for you, over one and under one.</li>
+  </ol>
+  <div class="acts"><button id="tPick" type="button" class="go">Add a picture</button><input id="tFile" type="file" accept="image/*" hidden>
+    <button id="tUndo" type="button">Undo</button><button id="tDel" type="button">Delete point</button><button id="tShut" type="button">Close the loop</button><button id="tNew" type="button">Add another cord</button><button id="tClear" type="button">Start over</button>
+    <button id="tOutZ" type="button" aria-label="Zoom picture out">&minus;</button><button id="tInZ" type="button" aria-label="Zoom picture in">+</button></div>
+  <div id="tGrid">
+    <div id="stage"><svg id="tSvg" aria-label="Tracing area"></svg></div>
+    <div id="tSide">
+      <div id="tOut"></div>
+      <p id="tMsg" role="status"></p>
+      <label class="tick" for="tEven"><input id="tEven" type="checkbox">Even out the spacing (best for round mats)</label>
+      <label class="tick" for="tFlip"><input id="tFlip" type="checkbox">Swap overs and unders</label>
+      <label for="tName">Name<input id="tName" type="text" maxlength="60" placeholder="My knot"></label>
+      <button id="tSave" type="button" class="go">Save and size it</button>
+    </div>
+  </div>
+</div></section>
+
+<style>
+#knots{padding-block:32px 64px}
+#knots .top{display:grid;gap:14px;margin-bottom:8px}
+#find{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px 20px;align-items:center;max-width:720px}
+@media(max-width:560px){#find{grid-template-columns:minmax(0,1fr);gap:4px}}
+#chips{display:flex;gap:8px;overflow-x:auto;padding-block:4px 10px}
+#chips button{flex:none}#chips [aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.group{margin-top:26px}.group h3{margin-bottom:10px;font-size:20px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:12px}
+.card{display:grid;grid-template-rows:auto 1fr;gap:8px;padding:0 0 10px;text-align:left;overflow:hidden;align-content:start;position:relative}
+.card .pic{display:block;background:#fff;aspect-ratio:1;padding:10px;border-bottom:1px solid var(--line)}.card svg{display:block;width:100%;height:100%}
+.card .txt{padding-inline:10px;font-size:15px;line-height:1.25}.card .txt span{display:block;font-weight:400;font-size:13px;color:var(--soft);margin-top:3px}
+.card[aria-pressed=true]{border-color:var(--red);box-shadow:0 0 0 2px var(--red)}
+.mineRow{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+</style>
+<section id="knots" aria-label="Knot catalog"><div class="wrap">
+  <div class="top"><h2>Choose a knot</h2>
+    <div id="find"><input id="q" type="search" placeholder="Search by name, or by size such as 5x8" aria-label="Search knots"><label class="tick" for="single"><input id="single" type="checkbox">One cord only</label></div>
+    <div id="chips"></div></div>
+  <div id="list"></div>
+</div></section>
+</main>
+
+<script>
+/* Flat knot engine.
+   A pattern is a list of closed centre lines (one per cord), each an array of [x, y] points.
+   Every generator below returns that. analyze() then finds each crossing and weaves
+   the cords strictly over one, under one. Works in the browser and in Node. */
+(function (root) {
+'use strict';
+const TAU = Math.PI * 2;
+const gcd = (a, b) => b ? gcd(b, a % b) : a;
+const hyp = Math.hypot;
+
+/* ---------- curve helpers ---------- */
+function bez(p0, p1, p2, p3, n, out) {           // adds n points, leaving out the last one
+  for (let i = 0; i < n; i++) {
+    const t = i / n, u = 1 - t, a = u*u*u, b = 3*u*u*t, c = 3*u*t*t, d = t*t*t;
+    out.push([a*p0[0]+b*p1[0]+c*p2[0]+d*p3[0], a*p0[1]+b*p1[1]+c*p2[1]+d*p3[1]]);
+  }
+}
+// closed smooth curve through a list of points (centripetal-style cardinal spline)
+function spline(pts, n, k) {
+  const N = pts.length, out = [], T = [];
+  k = k || 0.36;
+  for (let i = 0; i < N; i++) {
+    const a = pts[(i+N-1)%N], b = pts[i], c = pts[(i+1)%N];
+    const l1 = hyp(b[0]-a[0], b[1]-a[1]) || 1e-9, l2 = hyp(c[0]-b[0], c[1]-b[1]) || 1e-9;
+    let x = (b[0]-a[0])/l1*l2 + (c[0]-b[0])/l2*l1, y = (b[1]-a[1])/l1*l2 + (c[1]-b[1])/l2*l1;
+    const m = hyp(x, y) || 1; T.push([x/m, y/m]);
+  }
+  for (let i = 0; i < N; i++) {
+    const b = pts[i], c = pts[(i+1)%N], t = T[i], u = T[(i+1)%N], l = hyp(c[0]-b[0], c[1]-b[1])*k;
+    bez(b, [b[0]+t[0]*l, b[1]+t[1]*l], [c[0]-u[0]*l, c[1]-u[1]*l], c, n, out);
+  }
+  return out;
+}
+function lerpTable(tab, x) {
+  for (let i = 1; i < tab.length; i++) if (x <= tab[i][0]) {
+    const [a, u] = tab[i-1], [b, v] = tab[i];
+    return u + (v-u)*(x-a)/(b-a);
+  }
+  return tab[tab.length-1][1];
+}
+
+/* ---------- outlines for ring mats: point at s in [0,1), equally spaced by length ---------- */
+function resample(pts, n) {
+  const N = pts.length, L = [0];
+  for (let i = 0; i < N; i++) { const a = pts[i], b = pts[(i+1)%N]; L.push(L[i] + hyp(b[0]-a[0], b[1]-a[1])); }
+  const out = [], tot = L[N]; let j = 0;
+  for (let i = 0; i < n; i++) {
+    const t = tot*i/n; while (L[j+1] < t) j++;
+    const f = (t-L[j])/(L[j+1]-L[j] || 1), a = pts[j%N], b = pts[(j+1)%N];
+    out.push([a[0]+(b[0]-a[0])*f, a[1]+(b[1]-a[1])*f]);
+  }
+  out.len = tot; return out;
+}
+function polygonOutline(n, round, rot) {           // rounded regular polygon
+  const v = []; for (let i = 0; i < n; i++) { const a = rot + TAU*i/n; v.push([Math.cos(a), Math.sin(a)]); }
+  return roundPoly(v, round);
+}
+function roundPoly(v, round) {                     // starts at the middle of corner 0
+  const n = v.length, out = [];
+  for (let i = 0; i < n; i++) {
+    const a = v[(i+n-1)%n], b = v[i], c = v[(i+1)%n], r = Array.isArray(round) ? round[i] : round;
+    const p = [b[0]+(a[0]-b[0])*r, b[1]+(a[1]-b[1])*r], q = [b[0]+(c[0]-b[0])*r, b[1]+(c[1]-b[1])*r], k = 0.6;
+    bez(p, [p[0]+(b[0]-p[0])*k, p[1]+(b[1]-p[1])*k], [q[0]+(b[0]-q[0])*k, q[1]+(b[1]-q[1])*k], q, 24, out);
+    const r2 = Array.isArray(round) ? round[(i+1)%n] : round, e = [c[0]+(b[0]-c[0])*r2, c[1]+(b[1]-c[1])*r2];
+    for (let j = 0; j < 12; j++) out.push([q[0]+(e[0]-q[0])*j/12, q[1]+(e[1]-q[1])*j/12]);
+  }
+  return out.slice(12).concat(out.slice(0, 12));
+}
+const OUTLINE = {
+  heart: () => ({ pts: spline([[0,1.12],[-0.42,0.74],[-0.93,0.2],[-1.12,-0.32],[-0.88,-0.82],[-0.42,-0.92],[0,-0.62],[0.42,-0.92],[0.88,-0.82],[1.12,-0.32],[0.93,0.2],[0.42,0.74]], 30), c: [0, 0.02], hole: 0.42 }),
+  square: () => ({ pts: polygonOutline(4, 0.3, -Math.PI/4), c: [0, 0] }),
+  triangle: () => ({ pts: polygonOutline(3, 0.3, -Math.PI/2), c: [0, 0] }),
+  pentagon: () => ({ pts: polygonOutline(5, 0.3, -Math.PI/2), c: [0, 0] }),
+  hexagon: () => ({ pts: polygonOutline(6, 0.3, -Math.PI/2), c: [0, 0] }),
+  octagon: () => ({ pts: polygonOutline(8, 0.3, -Math.PI/2 + Math.PI/8), c: [0, 0] }),
+  diamond: () => ({ pts: roundPoly([[0,-1.35],[1,0],[0,1.35],[-1,0]], 0.26), c: [0, 0] }),
+  shield: () => ({ pts: roundPoly([[0,1.25],[-0.62,0.72],[-0.92,0.1],[-0.95,-0.95],[0,-1.02],[0.95,-0.95],[0.92,0.1],[0.62,0.72]],
+                    [0.3,0.45,0.45,0.22,0.45,0.22,0.45,0.45]), c: [0, -0.06] }),
+  egg() {
+    const o = []; for (let i = 0; i < 240; i++) { const a = TAU*i/240 - Math.PI/2; o.push([Math.cos(a)*(0.86+0.1*Math.sin(a)), Math.sin(a)*1.15]); }
+    return { pts: o, c: [0, 0.06] };
+  },
+  flower() {
+    const o = []; for (let i = 0; i < 360; i++) { const a = TAU*i/360 - Math.PI/2, r = 1 + 0.13*Math.cos(6*(a+Math.PI/2)); o.push([Math.cos(a)*r, Math.sin(a)*r]); }
+    return { pts: o, c: [0, 0] };
+  },
+  star() {
+    const o = []; for (let i = 0; i < 360; i++) { const a = TAU*i/360 - Math.PI/2, r = 1 + 0.2*Math.cos(5*(a+Math.PI/2)); o.push([Math.cos(a)*r, Math.sin(a)*r]); }
+    return { pts: o, c: [0, 0] };
+  },
+  clover() {
+    const o = []; for (let i = 0; i < 360; i++) { const a = TAU*i/360 - Math.PI/2, r = 1 + 0.2*Math.cos(4*(a+Math.PI/2)); o.push([Math.cos(a)*r, Math.sin(a)*r]); }
+    return { pts: o, c: [0, 0] };
+  }
+};
+
+const waveK = L => L <= 2 ? 0.05 : L === 3 ? 0.4 : L === 4 ? 0.6 : L === 5 ? 0.75 : 0.86;
+function wave(L) { const k = waveK(L), n = Math.asin(k); return u => Math.asin(k*Math.cos(u))/n; }
+const autoHole = (L, B) => { const k = (L < 6 ? 1.75 : 1.5)*B/(TAU*L); return Math.min(0.74, Math.max(L < 3 ? 0.42 : L === 3 ? 0.3 : L === 4 ? 0.22 : 0.12, k/(1+k))); };
+
+/* Turk's head laid flat: L leads, B bights. gcd(L, B) cords. */
+function turks(p) {
+  const L = p.leads, B = p.bights, d = gcd(L, B), w = wave(L), out = [];
+  const shape = p.outline && OUTLINE[p.outline] ? OUTLINE[p.outline]() : null;
+  let at;
+  if (shape) {
+    const N = 720, o = resample(shape.pts, N), c = shape.c, h = p.hole || shape.hole || autoHole(L, B);
+    at = (s, t) => {
+      s = ((s % 1) + 1) % 1; const x = s*N, i = Math.floor(x), f = x - i, a = o[i%N], b = o[(i+1)%N];
+      const r = h + (1-h)*(t+1)/2, X = a[0]+(b[0]-a[0])*f, Y = a[1]+(b[1]-a[1])*f;
+      return [c[0]+(X-c[0])*r, c[1]+(Y-c[1])*r];
+    };
+  } else {
+    const h = p.hole || autoHole(L, B);
+    at = (s, t) => { const a = TAU*s - Math.PI/2, r = h + (1-h)*(t+1)/2; return [Math.cos(a)*r, Math.sin(a)*r]; };
+  }
+  const turns = L/d, n = Math.max(24, Math.ceil(36*L/Math.sqrt(B)))*(B/d);
+  for (let c = 0; c < d; c++) {
+    const pts = [];
+    for (let i = 0; i < n; i++) { const s = turns*i/n; pts.push(at(s + c/B, w(TAU*B*s/L))); }
+    out.push(pts);
+  }
+  return out;
+}
+
+/* Turk's head bent round an oval, a racetrack or a picture frame. Uses the finished proportions,
+   so the band stays the same width on the long and short sides. */
+function band(p, aspect) {
+  const L = p.leads, B = p.bights, d = gcd(L, B), w = wave(L), W = Math.max(aspect, 1/aspect)*2, H = 2;
+  let b = 0.5, cl;
+  const make = b => {
+    const x = W/2 - b/2, y = H/2 - b/2;
+    if (p.form === 'oval') {
+      const o = []; for (let i = 0; i < 480; i++) {
+        const a = TAU*i/480 - Math.PI/2, c = Math.cos(a), s = Math.sin(a), e = 0.88;
+        o.push([Math.sign(c)*Math.pow(Math.abs(c), e)*x, Math.sign(s)*Math.pow(Math.abs(s), e)*y]);
+      } return o;
+    }
+    const r = p.form === 'racetrack' ? y : Math.min(y, b*0.78), o = [];
+    const arc = (cx, cy, a0) => { for (let i = 0; i < 40; i++) { const a = a0 + Math.PI/2*i/40; o.push([cx+Math.cos(a)*r, cy+Math.sin(a)*r]); } };
+    const line = (x0, y0, x1, y1) => { for (let i = 0; i < 40; i++) o.push([x0+(x1-x0)*i/40, y0+(y1-y0)*i/40]); };
+    line(0, -y, x-r, -y); arc(x-r, -y+r, -Math.PI/2); line(x, -y+r, x, y-r); arc(x-r, y-r, 0);
+    line(x-r, y, -x+r, y); arc(-x+r, y-r, Math.PI/2); line(-x, y-r, -x, -y+r); arc(-x+r, -y+r, Math.PI); line(-x+r, -y, 0, -y);
+    return o.filter((q, i) => !i || hyp(q[0]-o[i-1][0], q[1]-o[i-1][1]) > 1e-9);
+  };
+  for (let i = 0; i < 12; i++) { cl = resample(make(b), 960); const yy = H/2 - b/2, xx = W/2 - b/2, lim = p.form === 'oval' ? Math.min(0.78, 1.25*yy*yy/xx) : p.form === 'racetrack' ? 0.78 : 0.74; b = 0.5*b + 0.5*Math.min(lim, Math.max(0.2, cl.len*L/(2*B)*(p.form === 'frame' ? 0.92 : 0.98))); }
+  cl = resample(make(b), 960);
+  const N = 960, nx = i => { const a = cl[(i+N-3)%N], c = cl[(i+3)%N], x = c[0]-a[0], y = c[1]-a[1], m = hyp(x, y) || 1; return [y/m, -x/m]; };
+  const nr = cl.map((_, i) => nx(i)), out = [], n = Math.max(20, Math.ceil(26*L/Math.sqrt(B)))*(B/d);
+  const flip = aspect < 1;
+  for (let c = 0; c < d; c++) {
+    const pts = [];
+    for (let i = 0; i < n; i++) {
+      const s0 = (L/d)*i/n, s = (((s0 + c/B) % 1) + 1) % 1, x = s*N, j = Math.floor(x), f = x-j, a = cl[j%N], e = cl[(j+1)%N], m = nr[j%N], q = nr[(j+1)%N];
+      const t = w(TAU*B*s0/L)*b/2, X = a[0]+(e[0]-a[0])*f + (m[0]+(q[0]-m[0])*f)*t, Y = a[1]+(e[1]-a[1])*f + (m[1]+(q[1]-m[1])*f)*t;
+      pts.push(flip ? [Y, X] : [X, Y]);
+    }
+    out.push(pts);
+  }
+  return out;
+}
+
+/* Star mat: n points, straight runs that skip k points. gcd(n, k) cords. */
+function star(p) {
+  const n = p.points, k = p.skip, d = gcd(n, k), out = [];
+  const V = i => { const a = TAU*i/n - Math.PI/2; return [Math.cos(a), Math.sin(a)]; };
+  const cr = 2*Math.sin(Math.PI*k/n), half = Math.PI/2 - Math.PI*k/n;   // half the angle at a point
+  const first = Math.sin(Math.PI/n)/Math.cos(Math.PI*k/n - Math.PI/n) * 1;   // distance along a run to its first crossing
+  const e = Math.min(first*0.86, cr*0.42), h = e*lerpTable([[0,1.25],[0.3,1.15],[0.8,0.85],[1.6,0.6]], half);
+  for (let c = 0; c < d; c++) {
+    const pts = []; let i = c;
+    do {
+      const v = V(i), a = V(i-k), b = V(i+k);
+      const ua = [(a[0]-v[0])/cr, (a[1]-v[1])/cr], ub = [(b[0]-v[0])/cr, (b[1]-v[1])/cr];
+      const p0 = [v[0]+ua[0]*e, v[1]+ua[1]*e], p3 = [v[0]+ub[0]*e, v[1]+ub[1]*e];
+      bez(p0, [p0[0]-ua[0]*h, p0[1]-ua[1]*h], [p3[0]-ub[0]*h, p3[1]-ub[1]*h], p3, 20, pts);
+      const q = [b[0]-ub[0]*e, b[1]-ub[1]*e];
+      for (let j = 0; j < 14; j++) pts.push([p3[0]+(q[0]-p3[0])*j/14, p3[1]+(q[1]-p3[1])*j/14]);
+      i = (i+k) % n;
+    } while (i !== c);
+    out.push(pts);
+  }
+  return out;
+}
+
+/* Knotwork from a net of points and links: one crossing on each link.
+   brk: 'a' turns the cords back before a link, 'b' runs them alongside it. */
+function net(V, E, opt) {
+  opt = opt || {};
+  const at = V.map(() => []);
+  E.forEach((e, i) => {
+    const a = V[e[0]], b = V[e[1]], t = Math.atan2(b[1]-a[1], b[0]-a[0]);
+    at[e[0]].push({ e: i, end: 0, ang: t }); at[e[1]].push({ e: i, end: 1, ang: t + Math.PI });
+  });
+  const mid = e => e[3] || [(V[e[0]][0]+V[e[1]][0])/2, (V[e[0]][1]+V[e[1]][1])/2];
+  const key = (e, end, side) => e*4 + end*2 + side;
+  const corner = new Map();
+  at.forEach((list, v) => {
+    list.forEach(o => { o.ang = ((o.ang % TAU) + TAU) % TAU; });
+    list.sort((x, y) => x.ang - y.ang);
+    list.forEach((o, i) => {
+      const q = list[(i+1) % list.length]; let al = q.ang - o.ang; if (al <= 1e-9) al += TAU;
+      // turning from o up to q. side 0 = the side reached by adding to the angle, seen from end 0
+      const k1 = key(o.e, o.end, o.end ? 1 : 0), k2 = key(q.e, q.end, q.end ? 0 : 1);
+      corner.set(k1, { to: k2, v, al }); corner.set(k2, { to: k1, v, al });
+    });
+  });
+  const H = opt.handles || [[0.5,0.34],[1.05,0.42],[1.571,0.47],[2.1,0.56],[Math.PI,0.86],[4.72,1.75],[TAU,2.5]];
+  const n = opt.n || 14, seen = new Set(), out = [];
+  const info = (k, v) => {
+    const e = E[k >> 2], end = (k >> 1) & 1, side = k & 1, m = mid(e), a = V[e[0]], b = V[e[1]];
+    const L = hyp(b[0]-a[0], b[1]-a[1]), ux = (b[0]-a[0])/L, uy = (b[1]-a[1])/L;
+    const dv = end ? [ux, uy] : [-ux, -uy], nn = side ? [uy, -ux] : [-uy, ux], g = L*0.2;
+    if (e[2] === 'a') return { p: [m[0]+dv[0]*g, m[1]+dv[1]*g], t: nn };
+    if (e[2] === 'b') return { p: [m[0]+nn[0]*g, m[1]+nn[1]*g], t: dv };
+    return { p: m, t: [(dv[0]+nn[0])*Math.SQRT1_2, (dv[1]+nn[1])*Math.SQRT1_2] };
+  };
+  const across = k => { const t = E[k >> 2][2]; return t === 'a' ? k ^ 1 : t === 'b' ? k ^ 2 : k ^ 3; };
+  for (const k0 of corner.keys()) {
+    if (seen.has(k0)) continue;
+    const pts = []; let k = k0;
+    do {
+      const c = corner.get(k); seen.add(k); seen.add(c.to);
+      const A = info(k), Z = info(c.to), v = V[c.v];
+      const l = (hyp(A.p[0]-v[0], A.p[1]-v[1]) + hyp(Z.p[0]-v[0], Z.p[1]-v[1]))/2;
+      const h = l*lerpTable(H, c.al)*(opt.tight || 1);
+      bez(A.p, [A.p[0]+A.t[0]*h, A.p[1]+A.t[1]*h], [Z.p[0]+Z.t[0]*h, Z.p[1]+Z.t[1]*h], Z.p, Math.ceil(n*(c.al > 3 ? 2 : 1)), pts);
+      k = across(c.to);
+    } while (k !== k0);
+    out.push(pts);
+  }
+  return out;
+}
+
+/* Rectangular plaited mat, p bights by q bights, with optional breaks "x,y,h|v,a|b". */
+function grid(p) {
+  const nx = p.across, ny = p.down, V = [], E = [], id = (x, y) => y*nx + x;
+  for (let y = 0; y < ny; y++) for (let x = 0; x < nx; x++) V.push([x, y]);
+  const br = p.breaks ? p.breaks(nx, ny) : null;
+  for (let y = 0; y < ny; y++) for (let x = 0; x < nx; x++) {
+    if (x+1 < nx) E.push([id(x,y), id(x+1,y), br && br('h', x, y)]);
+    if (y+1 < ny) E.push([id(x,y), id(x,y+1), br && br('v', x, y)]);
+  }
+  return net(V, E);
+}
+/* Plait in any outline drawn with # marks */
+function cells(p) {
+  const rows = p.map, idx = new Map(), V = [], E = [];
+  rows.forEach((r, y) => [...r].forEach((c, x) => { if (c !== ' ' && c !== '.') { idx.set(x+','+y, V.length); V.push([x, y]); } }));
+  for (const [k, i] of idx) {
+    const [x, y] = k.split(',').map(Number), r = idx.get((x+1)+','+y), d = idx.get(x+','+(y+1));
+    if (r !== undefined) E.push([i, r]); if (d !== undefined) E.push([i, d]);
+  }
+  return net(p.turn ? V.map(([x, y]) => [(x-y)*Math.SQRT1_2, (x+y)*Math.SQRT1_2]) : V, E);
+}
+/* Triangular net: triangle, hexagon, six-point star */
+function tri(p) {
+  const S = p.size, V = [], idx = new Map(), E = [], keep = {
+    triangle: (a, b) => a >= 0 && b >= 0 && a+b <= S,
+    hexagon: (a, b) => Math.max(Math.abs(a), Math.abs(b), Math.abs(a+b)) <= S,
+    star: (a, b) => (a >= -S && b >= -S && a+b <= S) || (a <= S && b <= S && a+b >= -S)
+  }[p.form], M = 2*S+1;
+  for (let b = -M; b <= M; b++) for (let a = -M; a <= M; a++) if (keep(a, b)) { idx.set(a+','+b, V.length); V.push([a + b/2, -b*Math.sqrt(3)/2]); }
+  for (const [k, i] of idx) {
+    const [a, b] = k.split(',').map(Number);
+    for (const [u, v] of [[1,0],[0,1],[-1,1]]) { const j = idx.get((a+u)+','+(b+v)); if (j !== undefined) E.push([i, j]); }
+  }
+  return net(V, E, { tight: 0.95 });
+}
+/* Medallion: rings of points joined in and round. ring = [count, radius, turned?, joined round?] */
+function medallion(p) {
+  const V = [], E = [], R = []; let prev = null;
+  if (p.centre) { V.push([0, 0]); prev = { n: 1, start: 0, rot: 0 }; }
+  p.rings.forEach(([n, r, half, round]) => {
+    const start = V.length, rot = half ? 0.5 : 0;
+    for (let i = 0; i < n; i++) { const a = TAU*(i+rot)/n - Math.PI/2; V.push([Math.cos(a)*r, Math.sin(a)*r]); }
+    if (round !== 0) for (let i = 0; i < n; i++) {
+      const j = (i+1)%n, a = TAU*(i+rot+0.5)/n - Math.PI/2, rr = r*(0.35 + 0.65*Math.cos(Math.PI/n)) ;
+      E.push([start+i, start+j, null, [Math.cos(a)*rr, Math.sin(a)*rr]]);
+    }
+    if (prev) {
+      if (prev.n === 1) for (let i = 0; i < n; i++) E.push([0, start+i]);
+      else for (let i = 0; i < n; i++) {
+        // join each outer point to the nearest inner point, or to both if it sits midway
+        const f = (i+rot)/n*prev.n - prev.rot, lo = Math.floor(f + 1e-9), fr = f - lo;
+        const pick = Math.abs(fr-0.5) < 1e-6 ? [lo, lo+1] : [Math.round(f)];
+        for (const j of pick) E.push([prev.start + ((j%prev.n)+prev.n)%prev.n, start+i]);
+      }
+    }
+    prev = { n, start, rot };
+  });
+  return net(V, E, { tight: p.tight || 1 });
+}
+
+/* Ocean Plait and Prolong family. The plait has a crossing at each corner, and the two
+   cords leaving the corners at each end are joined by one big bight round the end. */
+function longmat(p) {
+  const w = p.width, q = p.length, X = 2*w-1, Y = 2*q-1, seen = new Set(), out = [], s2 = Math.SQRT1_2;
+  const P = (i, j) => {
+    let x = i - w, y = j - q; const e = Math.min(j, Y+1-j), side = j < q ? 1 : -1, inn = 1 - Math.abs(x)/(w-1 || 1);
+    if (q === 1) return [x, y];
+    if (e === 1) y += side*0.2*Math.min(1, inn*1.6);
+    if (e === 1 && Math.abs(x) === w-1) x *= 1 - 0.1/(w-1)*1.6;
+    return [x, y];
+  };
+  for (let j0 = 1; j0 <= Y; j0++) for (let i0 = 1; i0 <= X; i0++) {
+    if ((i0+j0) % 2) continue;
+    for (const [a0, b0] of [[1,1],[1,-1],[-1,1],[-1,-1]]) {
+      if (seen.has([i0,j0,a0,b0].join())) continue;
+      let i = i0, j = j0, a = a0, b = b0; const pts = [];
+      do {
+        seen.add([i,j,a,b].join()); seen.add([i,j,-a,-b].join());
+        const A = P(i, j), ni = i+a, nj = j+b, sx = ni < 1 || ni > X, sy = nj < 1 || nj > Y;
+        if (!sx && !sy) { const Z = P(ni, nj); bez(A, [A[0]+a*0.36, A[1]+b*0.36], [Z[0]-a*0.36, Z[1]-b*0.36], Z, 8, pts); i = ni; j = nj; }
+        else if (sx && sy) {
+          const Z = P(X+1-i, j), hw = Math.abs(A[0]), m = [0, A[1] + b*(w < 3 ? 1.15 : 1.42)], h = w < 3 ? 0.55 : 0.92, k = hw*(w < 4 ? 0.6 : 0.82);
+          bez(A, [A[0]+a*h, A[1]+b*h], [a*k, m[1]], m, 24, pts); bez(m, [-a*k, m[1]], [Z[0]-a*h, Z[1]+b*h], Z, 24, pts);
+          i = X+1-i; b = -b;
+        }
+        else if (sx) { const Z = P(i, j+2*b), h = 0.7; bez(A, [A[0]+a*h, A[1]+b*h], [Z[0]+a*h, Z[1]-b*h], Z, 14, pts); j += 2*b; a = -a; }
+        else { const Z = P(i+2*a, j), h = w === 1 ? 1 : 0.54; bez(A, [A[0]+a*h, A[1]+b*h], [Z[0]-a*h, Z[1]+b*h], Z, 14, pts); i += 2*a; b = -b; }
+      } while (!(i === i0 && j === j0 && a === a0 && b === b0));
+      out.push(pts.map(([x, y]) => [y, x]));
+    }
+  }
+  return out;
+}
+
+/* Looped rosette: a point turning on a turning circle, tuned so the crossings sit well apart */
+function rosette(p) {
+  const { a, b, c } = p, d = gcd(Math.abs(a), Math.abs(b)) || 1, n = 60*(Math.abs(a)+Math.abs(b)), pts = [];
+  for (let i = 0; i < n; i++) {
+    const t = TAU*i/n;
+    pts.push([Math.sin(a*t) + c*Math.sin(b*t), -Math.cos(a*t) - c*Math.cos(b*t)]);
+  }
+  return [pts];
+}
+/* Interlaced rings and ring overlays */
+const circle = (x, y, r, n) => { const o = []; for (let i = 0; i < (n || 120); i++) { const a = TAU*(i+0.37)/(n || 120); o.push([x+Math.cos(a)*r, y+Math.sin(a)*r]); } return o; };
+function rings(p) {
+  const out = [];
+  for (let i = 0; i < p.count; i++) { const a = TAU*i/p.count - Math.PI/2; out.push(circle(Math.cos(a), Math.sin(a), p.size)); }
+  if (p.hub) out.push(circle(0, 0, p.hub));
+  return out;
+}
+function chain(p) {
+  const out = []; for (let i = 0; i < p.count; i++) out.push(circle(i*p.step, p.zig ? (i%2)*p.zig : 0, 1)); return out;
+}
+function ringed(p) {
+  const base = p.base(), b = bounds(base), cx = p.cx || 0, cy = p.cy || 0;
+  return base.concat([circle(cx, cy, p.ring*Math.max(b.w, b.h)/2, 200)]);
+}
+function traced(p) { return p.paths.map(q => spline(q, p.n || 12, p.k)); }
+
+/* ---------- analysis ---------- */
+function bounds(comps) {
+  let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+  for (const c of comps) for (const [x, y] of c) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+  return { x0, y0, x1, y1, w: x1-x0, h: y1-y0 };
+}
+function fit(comps, w, h) {                    // stretch centre lines to exactly w by h, top left at 0,0
+  const b = bounds(comps), sx = w/(b.w || 1), sy = h/(b.h || 1);
+  return comps.map(c => c.map(([x, y]) => [(x-b.x0)*sx, (y-b.y0)*sy]));
+}
+/* Finds crossings and weaves them. Returns lengths, crossings and, for each cord, the
+   crossings it meets in order: {s: distance along the cord, over, x: crossing index}. */
+function analyze(comps, flip) {
+  const segs = [], cum = [], b = bounds(comps);
+  let total = 0;
+  comps.forEach((c, ci) => {
+    const L = [0];
+    for (let i = 0; i < c.length; i++) {
+      const p = c[i], q = c[(i+1)%c.length], l = hyp(q[0]-p[0], q[1]-p[1]);
+      L.push(L[i]+l); segs.push([p[0], p[1], q[0], q[1], ci, i, l]); total += l;
+    }
+    cum.push(L);
+  });
+  const g = Math.max(total/segs.length*2.2, Math.max(b.w, b.h)/400), W = Math.ceil(b.w/g)+3, cell = new Map(), X = [];
+  segs.forEach((s, i) => {
+    const xa = Math.floor((Math.min(s[0], s[2])-b.x0)/g), xb = Math.floor((Math.max(s[0], s[2])-b.x0)/g);
+    const ya = Math.floor((Math.min(s[1], s[3])-b.y0)/g), yb = Math.floor((Math.max(s[1], s[3])-b.y0)/g), done = new Set();
+    for (let y = ya; y <= yb; y++) for (let x = xa; x <= xb; x++) {
+      const k = y*W+x; let list = cell.get(k); if (!list) cell.set(k, list = []);
+      for (const j of list) {
+        if (done.has(j)) continue; done.add(j);
+        const t = segs[j];
+        if (t[4] === s[4]) { const n = comps[s[4]].length, d = Math.abs(t[5]-s[5]); if (d <= 1 || d >= n-1) continue; }
+        const rx = s[2]-s[0], ry = s[3]-s[1], qx = t[2]-t[0], qy = t[3]-t[1], den = rx*qy-ry*qx;
+        if (Math.abs(den) < 1e-14) continue;
+        const u = ((t[0]-s[0])*qy-(t[1]-s[1])*qx)/den, v = ((t[0]-s[0])*ry-(t[1]-s[1])*rx)/den;
+        if (u < -1e-6 || u > 1+1e-6 || v < -1e-6 || v > 1+1e-6) continue;
+        X.push({ x: s[0]+rx*u, y: s[1]+ry*u, sin: Math.abs(den)/((s[6]*t[6]) || 1), at: [[s[4], cum[s[4]][s[5]]+u*s[6]], [t[4], cum[t[4]][t[5]]+v*t[6]]] });
+      }
+      list.push(i);
+    }
+  });
+  // a crossing that falls exactly on a sample point is found more than once: keep one
+  const eps = Math.max(b.w, b.h)*2e-5, spot = new Map(), keep = [];
+  for (const c of X) {
+    const gx = Math.round(c.x/eps/4), gy = Math.round(c.y/eps/4); let dup = false;
+    for (let i = -1; i < 2 && !dup; i++) for (let j = -1; j < 2 && !dup; j++) for (const o of spot.get((gx+i)+','+(gy+j)) || []) if (hyp(o.x-c.x, o.y-c.y) < eps*4) { dup = true; break; }
+    if (dup) continue;
+    const k = gx+','+gy; if (!spot.has(k)) spot.set(k, []); spot.get(k).push(c); keep.push(c);
+  }
+  X.length = 0; for (const c of keep) X.push(c);
+  const visits = comps.map(() => []);
+  X.forEach((c, i) => c.at.forEach(([ci, s], k) => visits[ci].push({ s, x: i, k, over: false })));
+  visits.forEach(v => v.sort((p, q) => p.s-q.s));
+  // over one, under one: neighbours along a cord must differ
+  const link = X.map(() => []);
+  visits.forEach(v => { for (let i = 0; i < v.length; i++) { const p = v[i], q = v[(i+1)%v.length]; if (p !== q) { const same = p.k !== q.k; link[p.x].push([q.x, same]); link[q.x].push([p.x, same]); } } });
+  const top = new Array(X.length).fill(-1); let bad = 0;
+  for (let i = 0; i < X.length; i++) {
+    if (top[i] >= 0) continue; top[i] = 0; const st = [i];
+    while (st.length) { const a = st.pop(); for (const [c, same] of link[a]) { const w = same ? top[a] : 1-top[a]; if (top[c] < 0) { top[c] = w; st.push(c); } else if (top[c] !== w) bad++; } }
+  }
+  visits.forEach(v => v.forEach(o => { o.over = (top[o.x] === o.k) !== !!flip; }));
+  return { cross: X, visits, len: cum.map(L => L[L.length-1]), cum, bad };
+}
+
+/* The visible pieces of each cord: broken where it goes under. gap(d) gives the half-gap for a
+   crossing with free length d on its tighter side. */
+function strokes(comps, an, gap, shifted) {
+  return comps.map((c0, ci) => {
+    const c = shifted ? shifted[ci] : c0;
+    const v = an.visits[ci], L = an.cum[ci], tot = an.len[ci], n = c.length, res = [];
+    const at = s => { s = ((s % tot) + tot) % tot; let lo = 0, hi = n; while (hi-lo > 1) { const m = (lo+hi) >> 1; if (L[m] <= s) lo = m; else hi = m; } const p = c[lo], q = c[(lo+1)%n], f = (s-L[lo])/(L[lo+1]-L[lo] || 1); return [[p[0]+(q[0]-p[0])*f, p[1]+(q[1]-p[1])*f], lo]; };
+    const cuts = [];
+    v.forEach((o, i) => { if (o.over) return; const a = v[(i+v.length-1)%v.length], b = v[(i+1)%v.length];
+      const da = ((o.s-a.s) % tot + tot) % tot || tot, db = ((b.s-o.s) % tot + tot) % tot || tot; cuts.push([o.s, gap(da, an.cross[o.x]), gap(db, an.cross[o.x])]); });
+    if (!cuts.length) return [c.concat([c[0]])];
+    cuts.forEach((k, i) => {
+      const nx = cuts[(i+1)%cuts.length], s0 = k[0]+k[2]; let s1 = nx[0]-nx[1]; if (s1 <= s0 || cuts.length === 1) s1 += tot;
+      if (s1-s0 > tot) s1 -= tot;
+      const [p, i0] = at(s0), [q] = at(s1), line = [p]; let j = i0+1, base = Math.floor(s0/tot)*tot;
+      for (;;) { const s = base + L[j%n] + (j >= n ? tot*Math.floor(j/n) : 0); if (s >= s1-1e-12) break; if (s > s0) line.push(c[j%n]); j++; if (j > 3*n) break; }
+      line.push(q); res.push(line);
+    });
+    return res;
+  });
+}
+/* A line set off to one side, for drawing every pass */
+function offset(c, d) {
+  const n = c.length; if (!d) return c;
+  return c.map((p, i) => { const a = c[(i+n-1)%n], b = c[(i+1)%n], x = b[0]-a[0], y = b[1]-a[1], m = hyp(x, y) || 1; return [p[0]+y/m*d, p[1]-x/m*d]; });
+}
+/* How crowded: 1 means the bands of cord just touch at the tighter crossings */
+function crowding(an, bandW) {
+  const r = [];
+  an.visits.forEach((v, ci) => v.forEach((o, i) => { if (v.length < 2) return; const b = v[(i+1)%v.length], d = ((b.s-o.s) % an.len[ci] + an.len[ci]) % an.len[ci];
+    r.push(bandW/2*(1/Math.max(0.35, an.cross[o.x].sin) + 1/Math.max(0.35, an.cross[b.x].sin))/(d || 1e-9)); }));
+  r.sort((a, b) => a-b);
+  return r.length ? r[Math.min(r.length-1, Math.floor(r.length*0.85))] : 0;
+}
+/* Cord needed per component, in the same unit as the drawing */
+function cordLengths(an, dia, passes) {
+  return an.len.map((L, ci) => {
+    const v = an.visits[ci]; let sum = 0;
+    if (v.length < 2) sum = L; else v.forEach((o, i) => { const d = ((v[(i+1)%v.length].s-o.s) % L + L) % L; sum += hyp(d, dia); });
+    return sum*passes;
+  });
+}
+
+/* Evens out a traced knot. Each crossing, run and opening becomes a circle that touches its
+   neighbours, which spaces the crossings evenly and brings out any symmetry. */
+function evenOut(comps) {
+  const an = analyze(comps), V = an.cross.length, H = [], at = Array.from({ length: V }, () => []), path = comps.map(() => []);
+  if (V < 3 || V > 150 || an.visits.some(v => v.length < 2)) return null;
+  let E = 0;
+  comps.forEach((c, ci) => {
+    const v = an.visits[ci], T = an.len[ci], L = an.cum[ci], n = c.length;
+    const P = s => { s = ((s%T)+T)%T; let lo = 0, hi = n; while (hi-lo > 1) { const m = (lo+hi) >> 1; if (L[m] <= s) lo = m; else hi = m; } const f = (s-L[lo])/(L[lo+1]-L[lo] || 1), p = c[lo], q = c[(lo+1)%n]; return [p[0]+(q[0]-p[0])*f, p[1]+(q[1]-p[1])*f]; };
+    v.forEach((o, i) => {
+      const q = v[(i+1)%v.length], e = E++, gapTo = ((q.s-o.s)%T+T)%T || T, d = Math.min(T*3e-4, gapTo*0.2), a = P(o.s+d), b = P(q.s-d), X = an.cross[o.x], Y = an.cross[q.x], h = H.length;
+      H.push({ v: o.x, e, twin: h+1, ang: Math.atan2(a[1]-X.y, a[0]-X.x) }, { v: q.x, e, twin: h, ang: Math.atan2(b[1]-Y.y, b[0]-Y.x) });
+      at[o.x].push(h); at[q.x].push(h+1); path[ci].push(o.x, V+e);
+    });
+  });
+  for (const l of at) { if (l.length !== 4) return null; l.sort((a, b) => H[a].ang-H[b].ang); l.forEach((h, i) => { H[h].next = l[(i+3)%4]; }); }
+  const faces = [], seen = new Set();
+  H.forEach((_, h0) => { if (seen.has(h0)) return; const f = []; let h = h0; do { seen.add(h); f.push(h); h = H[H[h].twin].next; } while (h !== h0); faces.push(f); });
+  if (V - E + faces.length !== 2) return null;                       // needs one connected drawing
+  const area = faces.map(f => { let s = 0; f.forEach((h, i) => { const a = an.cross[H[h].v], b = an.cross[H[f[(i+1)%f.length]].v]; s += a.x*b.y-b.x*a.y; }); return Math.abs(s); });
+  const out = area.indexOf(Math.max(...area)), N = V+E+faces.length, inc = Array.from({ length: N }, () => []), nextOf = new Map(), edge = new Set();
+  faces.forEach((f, fi) => { if (fi === out) { f.forEach(h => { edge.add(H[h].v); edge.add(V+H[h].e); }); return; }
+    f.forEach(h => { const c = H[h].v, e = V+H[h].e, g = V+E+fi, d = H[H[h].twin].v;
+      for (const t of [[c, e, g], [e, d, g]]) for (let i = 0; i < 3; i++) { const a = t[i], b = t[(i+1)%3], z = t[(i+2)%3]; inc[a].push([b, z]); nextOf.set(a+','+b, z); } }); });
+  const r = new Array(N).fill(1), ang = (a, b, c) => { const x = a+b, y = a+c, z = b+c; return Math.acos(Math.max(-1, Math.min(1, (x*x+y*y-z*z)/(2*x*y)))); };
+  const inner = []; for (let i = 0; i < N; i++) if (!edge.has(i) && inc[i].length) inner.push(i);
+  for (let it = 0; it < 4000; it++) {
+    let err = 0;
+    for (const i of inner) { let s = 0; for (const [b, c] of inc[i]) s += ang(r[i], r[b], r[c]); const k = inc[i].length, be = Math.sin(s/2/k), de = Math.sin(Math.PI/k), rr = be/(1-be)*r[i]*(1-de)/de; err += Math.abs(rr-r[i]); r[i] = rr; }
+    if (err < 1e-8) break;
+  }
+  const pos = new Array(N), k0 = nextOf.keys().next().value.split(',').map(Number), q = [k0, [k0[1], k0[0]]], been = new Set();
+  pos[k0[0]] = [0, 0]; pos[k0[1]] = [r[k0[0]]+r[k0[1]], 0];
+  for (let i = 0; i < q.length; i++) {
+    const [a, b] = q[i], c = nextOf.get(a+','+b); if (c === undefined || been.has(a+','+b)) continue;
+    been.add(a+','+b); been.add(b+','+c); been.add(c+','+a);
+    if (!pos[c]) { const t = Math.atan2(pos[b][1]-pos[a][1], pos[b][0]-pos[a][0]) + ang(r[a], r[b], r[c]), d = r[a]+r[c]; pos[c] = [pos[a][0]+Math.cos(t)*d, pos[a][1]+Math.sin(t)*d]; }
+    q.push([c, b], [a, c]);
+  }
+  const res = path.map(p => p.map(i => pos[i])); if (res.some(p => p.some(x => !x || !isFinite(x[0]+x[1])))) return null;
+  // turn (and mirror if needed) to sit the same way up as the tracing
+  const mean = a => a.reduce((m, p) => [m[0]+p[0]/a.length, m[1]+p[1]/a.length], [0, 0]), P = an.cross.map(c => [c.x, c.y]), Q = P.map((_, i) => pos[i]), mp = mean(P), mq = mean(Q);
+  let best = null;
+  for (const m of [1, -1]) { let d = 0, c = 0; P.forEach((p, i) => { const x = p[0]-mp[0], y = p[1]-mp[1], u = Q[i][0]-mq[0], v = m*(Q[i][1]-mq[1]); d += u*x+v*y; c += u*y-v*x; }); const sc = hyp(d, c); if (!best || sc > best.sc) best = { sc, m, t: Math.atan2(c, d) }; }
+  const co = Math.cos(best.t), si = Math.sin(best.t), fin = res.map(p => p.map(([x, y]) => { const u = x-mq[0], v = best.m*(y-mq[1]); return [u*co-v*si, u*si+v*co]; }));
+  return analyze(fin.map(p => spline(p, 10))).cross.length === V ? fin : null;
+}
+
+root.Knots = { evenOut, gcd, turks, band, star, net, grid, cells, tri, medallion, longmat, rosette, rings, chain, ringed, traced, spline, circle,
+  bounds, fit, analyze, strokes, offset, crowding, cordLengths, OUTLINE };
+})(typeof globalThis !== 'undefined' ? globalThis : window);
+
+</script>
+<script>
+/* The knot catalog. Each entry: name, family, generator and its settings.
+   Counts can be changed on the page, so each family covers far more sizes than are listed. */
+(function (root) {
+'use strict';
+const K = root.Knots, list = [];
+const FAMS = [
+  ['classic', 'Traditional mats'], ['round', "Round Turk's heads"], ['rect', 'Rectangular mats'], ['long', 'Long mats'],
+  ['oval', 'Ovals and frames'], ['shape', 'Hearts and shaped rings'], ['celtic', 'Celtic panels'], ['rosette', 'Rosettes and medallions'],
+  ['star', 'Stars and triangles'], ['cross', 'Crosses and diamonds'], ['ring', 'Linked rings'], ['mine', 'My traced knots']
+];
+const KRINGLE = [[11.2,33.5],[23.5,33.5],[30.2,34.8],[35.4,39.1],[39.4,45.5],[42.1,53.2],[45.5,60.6],[47,68],[46.3,74.7],[42.3,80.3],[33.5,88.8],[13.6,84.3],[15.2,64],[22.1,53.1],[25.3,46.3],[27.7,40.5],[30.2,34.8],[32.9,27.8],[36,15.2],[49.5,0],[66.5,11.2],[66.5,23.5],[65.2,30.2],[60.9,35.4],[54.5,39.4],[46.8,42.1],[39.4,45.5],[32,47],[25.3,46.3],[19.7,42.3],[11.2,33.5],[15.7,13.6],[36,15.2],[46.9,22.1],[53.7,25.3],[59.5,27.7],[65.2,30.2],[72.2,32.9],[84.8,36],[100,49.5],[88.8,66.5],[76.5,66.5],[69.8,65.2],[64.6,60.9],[60.6,54.5],[57.9,46.8],[54.5,39.4],[53,32],[53.7,25.3],[57.7,19.7],[66.5,11.2],[86.4,15.7],[84.8,36],[77.9,46.9],[74.7,53.7],[72.3,59.5],[69.8,65.2],[67.1,72.2],[64,84.8],[50.5,100],[33.5,88.8],[33.5,76.5],[34.8,69.8],[39.1,64.6],[45.5,60.6],[53.2,57.9],[60.6,54.5],[68,53],[74.7,53.7],[80.3,57.7],[88.8,66.5],[84.3,86.4],[64,84.8],[53.1,77.9],[46.3,74.7],[40.5,72.3],[34.8,69.8],[27.8,67.1],[15.2,64],[0,50.5]];
+/* Which counts can be changed for each kind of pattern: [key, label, min, max] */
+const COUNTS = {
+  turks: [['leads', 'Leads (strands across)', 2, 14], ['bights', 'Bights (edge loops)', 3, 60]],
+  band: [['leads', 'Leads (strands across)', 2, 9], ['bights', 'Bights (edge loops)', 6, 80]],
+  star: [['points', 'Points', 5, 24], ['skip', 'Points skipped', 2, 11]],
+  grid: [['across', 'Bights along the top', 2, 20], ['down', 'Bights down the side', 2, 20]],
+  longmat: [['width', 'Width', 2, 9], ['length', 'Length', 1, 20]],
+  tri: [['size', 'Size', 1, 6]]
+};
+const hash = s => { let h = 5381; for (let i = 0; i < s.length; i++) h = (h*33 ^ s.charCodeAt(i)) >>> 0; return h.toString(36); };
+function add(fam, name, gen, p, more) { list.push(Object.assign({ id: 'k' + hash(JSON.stringify([fam, gen, p, more && more.aspect])), fam, name, gen, p }, more || {})); }
+
+/* Traditional */
+add('classic', 'Ocean Plait mat', 'longmat', { width: 3, length: 4 }, { also: 'ashley 2243 abok', note: 'Ashley 2243. 18 crossings. The classic rope doormat.' });
+add('classic', 'Carrick mat', 'longmat', { width: 3, length: 2 }, { also: 'josephine double coin wake carrick bend', note: 'The Carrick bend, or Josephine knot, with its ends joined.' });
+add('classic', 'Carrick mat, round', 'turks', { leads: 3, bights: 4 }, { also: 'josephine double coin ashley 2287 abok', note: 'The same knot laid out as a 3 lead, 4 bight Turk\u2019s head.' });
+add('classic', 'Prolong knot', 'longmat', { width: 3, length: 5 }, { also: 'ashley 2242 abok', note: 'Ashley 2242. Starts from the Carrick mat and can be lengthened.' });
+add('classic', 'Kringle mat', 'traced', { paths: [KRINGLE], n: 10 }, { also: 'pretzel danish', note: 'Named for the pretzel shape Danish bakers use. 20 crossings, one cord.' });
+add('classic', 'Thump mat', 'turks', { leads: 3, bights: 5 }, { also: "turk's head mat coaster ashley 1306 abok", note: 'A 3 lead, 5 bight Turk\u2019s head laid flat. Sailors used them as padding on deck.' });
+add('classic', 'Star-center coaster', 'turks', { leads: 4, bights: 5 }, { also: "turk's head coaster", note: 'A 4 lead, 5 bight Turk\u2019s head with a five-point star in the middle.' });
+add('classic', 'Long Ocean Plait', 'longmat', { width: 3, length: 7 }, { also: 'stair tread ocean plait', note: 'The Ocean Plait carried on one more round. A good stair tread.' });
+add('classic', 'Long Prolong knot', 'longmat', { width: 3, length: 8 }, { also: 'stair tread', note: 'The Prolong knot carried on one more round.' });
+add('classic', 'Overhand pretzel', 'longmat', { width: 3, length: 1 }, { also: 'trefoil overhand', note: 'The overhand knot the Ocean Plait grows from, ends joined.' });
+add('classic', "Solomon's knot", 'grid', { across: 2, down: 2 }, { also: 'solomons seal', note: 'Two linked loops, four crossings.' });
+add('classic', 'Triquetra', 'net', { V: [[0,-1],[0.866,0.5],[-0.866,0.5]], E: [[0,1],[1,2],[2,0]] }, { also: 'trefoil trinity celtic', note: 'The three-cornered Celtic knot.' });
+add('classic', 'Basket weave mat', 'grid', { across: 3, down: 2 }, { also: 'endless knot celtic', note: 'The smallest one-cord rectangular mat. Seven crossings.' });
+add('classic', 'Borromean rings', 'rings', { count: 3, size: 1.35 }, { also: 'three rings', note: 'Three rings, no two of them linked to each other.' });
+
+/* Round Turk's heads */
+[[2,5],[2,7],[2,9],[3,7],[3,8],[3,10],[3,11],[3,14],[3,16],[3,20],[4,3],[4,7],[4,9],[4,11],[4,15],[5,4],[5,6],[5,7],[5,8],[5,9],[5,11],[5,14],[5,18],[5,24],
+ [6,5],[6,7],[6,11],[6,13],[7,6],[7,8],[7,9],[7,10],[7,12],[7,16],[8,7],[8,9],[8,11],[8,15],[9,8],[9,10],[9,13],[9,16],[10,11],[10,13],[11,12],[11,15],[12,13],[13,14],
+ [3,6],[3,9],[4,6],[4,8],[5,10],[6,8],[6,9],[8,10],[9,12]].forEach(([leads, bights]) => add('round', '', 'turks', { leads, bights }));
+
+/* Rectangular */
+[[4,3],[5,2],[7,2],[9,2],[5,3],[7,3],[8,3],[10,3],[5,4],[7,4],[9,4],[11,4],[6,5],[7,5],[8,5],[9,5],[11,5],[7,6],[11,6],[8,7],[9,7],[10,7],[9,8],[11,8],[10,9],[13,9],
+ [3,3],[4,4],[5,5],[6,6],[4,2],[6,2],[6,3],[6,4],[8,4],[8,6],[9,6]].forEach(([across, down]) => add('rect', '', 'grid', { across, down }));
+
+/* Long mats beyond the classic lengths */
+[[3,10],[3,11],[3,13],[3,14],[3,3],[3,6],[2,3],[2,4],[2,6],[4,3],[4,5],[4,7],[5,2],[5,3],[5,4],[5,6],[5,7],[5,8],[6,5],[6,7],[7,4],[7,5],[7,6],[7,8]].forEach(([width, length]) => add('long', '', 'longmat', { width, length }));
+
+/* Ovals, racetracks and frames */
+[['oval',3,8,1.4],['oval',3,10,1.5],['oval',3,14,1.6],['oval',4,11,1.4],['oval',4,15,1.5],['oval',5,12,1.3],['oval',5,14,1.5],['oval',5,18,1.7],['oval',7,18,1.5],['oval',7,22,1.6],
+ ['racetrack',3,14,1.8],['racetrack',3,16,2],['racetrack',4,17,1.9],['racetrack',5,18,2],['racetrack',5,22,2.2],['racetrack',7,24,1.9],
+ ['frame',3,16,1],['frame',3,20,1.4],['frame',3,28,1.3],['frame',4,21,1.3],['frame',5,16,1],['frame',5,24,1.4],['frame',5,32,1.3],['frame',7,24,1],['frame',7,36,1.4]]
+  .forEach(([form, leads, bights, aspect]) => add('oval', '', 'band', { form, leads, bights }, { aspect, free: true }));
+
+/* Shaped rings */
+[['heart',3,17],['heart',4,17],['heart',4,19],['heart',5,18],['square',3,16],['square',5,16],['square',5,24],['triangle',3,16],['triangle',4,15],['triangle',5,18],['pentagon',3,20],['pentagon',5,16],
+ ['hexagon',3,20],['hexagon',5,18],['hexagon',7,24],['octagon',3,16],['octagon',5,24],['diamond',3,16],['diamond',5,16],['shield',3,16],['shield',4,17],['shield',5,18],['egg',3,14],['egg',5,16],['egg',7,20],
+ ['flower',4,21],['flower',5,18],['flower',5,24],['star',3,20],['star',4,15],['star',5,16],['clover',3,20],['clover',4,17],['clover',5,16]]
+  .forEach(([outline, leads, bights]) => add('shape', '', 'turks', { outline, leads, bights }));
+
+/* Celtic panels: a plait with some crossings opened out, the same on all four sides */
+[[4,3,'h11b'],[4,3,'h21b v21a'],[4,3,'v10a h11b v21a'],[4,3,'h11a h01b'],[4,3,'h11a'],[5,3,'h01b'],[5,3,'h21b h31b'],[5,3,'h01b h11b v30a'],[5,3,'v10b v31a v21b'],
+ [5,4,'h01a'],[5,4,'h02a v10a'],[5,4,'v21b v30a'],[5,4,'v10a v11a'],[5,4,'v22b'],[5,4,'v31b'],[5,4,'v21a h02a v31b'],[6,4,'h12b'],[6,4,'h42b h12a v41b'],[6,4,'v32b v10a h02a'],[6,4,'h22b'],
+ [7,4,'h22a v51a'],[7,4,'v11a'],[7,4,'v22a'],[7,4,'h21a v50b h22a'],[5,5,'v11a v10a'],[5,5,'v31b h21a h01a'],[5,5,'h33a v32a h22b'],[6,5,'h41b'],[6,5,'v42b h32b v10b'],[6,5,'h22a'],[6,5,'h23b'],
+ [7,5,'v10a v42b v22b'],[7,5,'v23a v42b h03b'],[7,5,'h32b v13a h51a'],[7,5,'h42b h13a'],[6,6,'v33b h33a v24b'],[6,6,'v32b h33a h43b'],[7,6,'h22a v51b h42b'],[7,6,'v22b'],[7,6,'h34a h52b v22a'],[7,6,'v12b h03a'],
+ [7,7,'h24a h01a v20b'],[8,6,'h03b h43b'],[8,6,'v61a v53b v40a'],[8,6,'v52b v51b'],[9,5,'v11b v32a'],[9,5,'h01a h11a h43b'],[9,5,'v33a h02b h71b']]
+  .forEach(([across, down, breaks], i) => add('celtic', 'Celtic panel ' + (i+1), 'panel', { across, down, breaks }, { also: 'knotwork interlace' }));
+
+/* Rosettes and medallions */
+[[1,7,0.68],[1,10,0.5],[1,12,0.44],[1,13,0.4],[1,12,0.64],[1,13,0.58],[2,7,0.32],[2,7,0.8],[2,9,0.24],[2,9,0.68],[2,11,0.56],[2,13,0.5],[3,8,0.4],[3,10,0.32],[3,11,0.66],[3,13,0.3],[3,13,0.58],[1,-12,0.4],[1,-13,0.38]]
+  .forEach(([a, b, c], i) => add('rosette', 'Looped rosette ' + (i+1), 'rosette', { a, b, c }, { also: 'spiral circular round' }));
+[{centre:1,rings:[[3,0.5],[6,1]]},{centre:1,rings:[[4,0.5],[8,1]]},{centre:1,rings:[[5,0.45],[10,1]]},{centre:1,rings:[[6,0.45],[12,0.95]]},{centre:1,rings:[[7,0.5],[14,1]]},{rings:[[3,0.25],[6,0.62],[12,1]]},{rings:[[4,0.3],[8,0.72]]},
+ {rings:[[5,0.3],[5,0.62,1],[10,1]]},{rings:[[6,0.42],[12,0.85],[12,1.15,1]]},{centre:1,rings:[[6,0.45],[6,0.8,1],[12,1.2]]},{centre:1,rings:[[8,0.5],[8,1,1]]},{rings:[[8,0.5],[8,0.8,1],[8,1.15,0,0]]},{centre:1,rings:[[5,0.5],[5,0.85,1],[5,1.15,0,0]]},
+ {rings:[[6,0.4],[6,0.75],[6,1.05,1]]},{rings:[[8,0.5],[16,0.9],[16,1.12,1]]},{rings:[[5,0.35],[10,0.75],[10,1.05,1]]},{rings:[[9,0.5],[9,0.75,1],[9,1]]},{centre:1,rings:[[9,0.5],[9,0.85,1],[18,1.15]]},{rings:[[4,0.28],[8,0.62],[8,0.9,1],[16,1.18]]}]
+  .forEach((m, i) => add('rosette', 'Medallion ' + (i+1), 'medallion', m, { also: 'circular round trivet' }));
+
+/* Stars and triangles */
+[[5,2],[7,2],[7,3],[8,3],[9,2],[10,3],[11,3],[11,4],[13,4],[13,5],[16,5],[6,2],[8,2],[9,3],[10,4],[12,4],[12,3]].forEach(([points, skip]) => add('star', '', 'star', { points, skip }));
+[['triangle',2],['triangle',3],['triangle',4],['triangle',5],['hexagon',1],['hexagon',2],['hexagon',3],['star',1],['star',2]].forEach(([form, size]) => add('star', '', 'tri', { form, size }));
+[[5,0.4],[7,0.5]].forEach(([n, r]) => add('star', n + '-point looped star', 'medallion', { rings: [[n, r], [n, 1, 0, 0]] }));
+add('star', '6-point looped star', 'medallion', { centre: 1, rings: [[6, 0.5], [6, 1, 0, 0]] });
+
+/* Crosses, diamonds and other plaited shapes */
+const C = {
+  'Latin cross': '.##./.##./####/####/.##./.##./.##.', 'Greek cross': '..##../..##../######/######/..##../..##..', 'Broad cross': '..###../..###../#######/#######/#######/..###../..###..',
+  'Tau cross': '######/######/..##../..##../..##..', 'Saltire': '##..##/######/.####./.####./######/##..##', 'Stepped diamond, small': '.##./####/####/.##.', 'Stepped diamond, medium': '..##../.####./######/######/.####./..##..',
+  'Stepped diamond, large': '...##.../..####../.######./########/########/.######./..####../...##...', 'Looped diamond, small': '..#../.###./#####/.###./..#..', 'Looped diamond, large': '...#.../..###../.#####./#######/.#####./..###../...#...',
+  'Plaited heart, small': '.##.##./#######/#######/.#####./..###../...#...', 'Plaited heart, large': '.##..##./########/########/.######./..####../...##...', 'Plaited octagon, small': '.###./#####/#####/#####/.###.',
+  'Plaited octagon, large': '.####./######/######/######/######/.####.', 'Hourglass': '#####/.###./..#../.###./#####', 'Lantern': '..#../.###./#####/.###./#####/..#..', 'Arrowhead': '...#.../..###../.#####./#######/..###../..###..',
+  'Plaited steps': '##../####/####/..##', 'Letter H plait': '##..##/##..##/######/######/##..##/##..##', 'Square ring': '######/######/##..##/##..##/######/######', 'Twisted frame': '#####/#...#/#...#/#####', 'Twisted ring': '.####./##..##/#....#/#....#/##..##/.####.'
+};
+for (const n in C) add('cross', n, 'cells', { map: C[n].split('/') });
+[[2,3],[3,4],[3,5],[4,5],[5,6],[3,3],[4,4]].forEach(([x, y]) => add('cross', `Diamond mat, ${x} \u00d7 ${y}`, 'cells', { map: Array(y).fill('#'.repeat(x)), turn: 1 }));
+
+/* Rings */
+[[5,0.78,0],[6,0.72,0],[8,0.62,0],[12,0.45,0],[7,1.22,0]].forEach(([count, size, hub]) => add('ring', `Wreath of ${count} rings`, 'rings', { count, size, hub }));
+[[6,0.8,1],[8,0.62,1]].forEach(([count, size, hub]) => add('ring', `${count} rings on a hoop`, 'rings', { count, size, hub }));
+[[3,1.3],[4,1.3],[6,0.72],[8,0.72]].forEach(([count, step]) => add('ring', `Chain of ${count} rings` + (step < 1 ? ', close set' : ''), 'chain', { count, step }));
+add('ring', 'Triquetra and ring', 'ringed', { base: 'triquetra', ring: 0.62 }, { also: 'trinity celtic' });
+add('ring', "Solomon's knot and ring", 'ringed', { base: 'solomon', ring: 0.8 });
+add('ring', 'Five-loop knot and ring', 'ringed', { base: [2,5,0.3], ring: 0.8 });
+add('ring', 'Six-loop knot and ring', 'ringed', { base: [2,6,0.34], ring: 0.82 });
+add('ring', 'Seven-loop knot and ring', 'ringed', { base: [2,7,0.36], ring: 0.83 });
+add('ring', 'Carrick mat and ring', 'ringed', { base: [3,4,0.25], ring: 0.7 });
+add('ring', "Eight-bight Turk's head and ring", 'ringed', { base: [3,8,0.32], ring: 0.66 });
+
+const FORM = { oval: 'Oval mat', racetrack: 'Racetrack mat', frame: 'Picture frame' };
+const cap = s => s[0].toUpperCase() + s.slice(1);
+const STARS = { 5: 'Five', 6: 'Six', 7: 'Seven', 8: 'Eight', 9: 'Nine', 10: 'Ten', 11: 'Eleven', 12: 'Twelve' };
+/* Plain name made from the counts, used for every unnamed entry and after a count is changed */
+function nameOf(gen, p) {
+  switch (gen) {
+    case 'turks': return p.outline ? `${cap(p.outline)}, ${p.leads} lead \u00d7 ${p.bights} bight` : `Turk\u2019s head, ${p.leads} lead \u00d7 ${p.bights} bight`;
+    case 'band': return `${FORM[p.form]}, ${p.leads} lead \u00d7 ${p.bights} bight`;
+    case 'grid': return `${p.across === p.down ? 'Square' : 'Rectangular'} mat, ${p.across} \u00d7 ${p.down} bights`;
+    case 'longmat': return p.width === 3 ? (p.length % 3 === 1 ? `Ocean Plait, length ${p.length}` : p.length % 3 === 2 ? `Prolong knot, length ${p.length}` : `Long mat, length ${p.length}`) : `Wide long mat, ${p.width} \u00d7 ${p.length}`;
+    case 'star': return `${STARS[p.points] || p.points}-point star, skip ${p.skip}`;
+    case 'tri': return `${{ triangle: 'Triangle', hexagon: 'Hexagon', star: 'Six-point plaited star' }[p.form]}, size ${p.size}`;
+  }
+  return 'Knot';
+}
+const BASE = { triquetra: () => K.net([[0,-1],[0.866,0.5],[-0.866,0.5]], [[0,1],[1,2],[2,0]]), solomon: () => K.grid({ across: 2, down: 2 }).map(c => c.map(([x, y]) => [x-0.5, y-0.5])) };
+/* Centre lines for an entry. aspect is width over height, used only by ovals and frames. */
+function draw(gen, p, aspect) {
+  if (gen === 'net') return K.net(p.V, p.E);
+  if (gen === 'band') return K.band(p, aspect || 1.4);
+  if (gen === 'star') return K.star({ points: p.points, skip: Math.min(p.skip, Math.ceil(p.points/2)-1) });
+  if (gen === 'ringed') return K.ringed({ ring: p.ring, base: typeof p.base === 'string' ? BASE[p.base] : () => K.turks({ leads: p.base[0], bights: p.base[1], hole: p.base[2] }) });
+  if (gen === 'panel') {
+    const set = {}, nx = p.across, ny = p.down;
+    p.breaks.split(' ').forEach(b => {
+      const t = b[0], x = +b[1], y = +b[2], k = b[3], mx = t === 'h' ? nx-2 : nx-1, my = t === 'h' ? ny-1 : ny-2;
+      for (const [u, v] of [[x, y], [mx-x, y], [x, my-y], [mx-x, my-y]]) set[t+u+','+v] = k;
+    });
+    return K.grid({ across: nx, down: ny, breaks: () => (t, x, y) => set[t+x+','+y] || null });
+  }
+  return K[gen](p);
+}
+list.forEach(k => { if (!k.name) k.name = nameOf(k.gen, k.p); });
+root.Catalog = { FAMS, COUNTS, list, draw, nameOf };
+})(typeof globalThis !== 'undefined' ? globalThis : window);
+
+</script>
+<script>
+/* Full-size PDF on letter paper. layout() decides how the pattern falls across sheets,
+   makePdf() writes the file itself, so nothing has to load from anywhere else. All sizes in inches. */
+(function (root) {
+'use strict';
+const MARGIN = 0.5, LAP = 0.25;                 // blank edge, then a strip repeated on the next sheet
+const COLORS = [['Blue','#1257c0'],['Red','#d0021b'],['Green','#0a8f3c'],['Orange','#e06c00'],['Purple','#7b2fbf'],['Teal','#008c95'],['Pink','#c2188f'],['Brown','#8a5a2b'],
+  ['Black','#222222'],['Olive','#7a8a00'],['Slate','#5a6b7b'],['Coral','#ff5c6c'],['Navy','#1b2f6b'],['Lime','#5fae00'],['Plum','#6b1845'],['Sky','#2f9fe8'],['Gold','#b38a00'],['Mint','#19a98a'],['Rust','#a63c12'],['Violet','#9a6bff']];
+const cordColor = i => COLORS[i % COLORS.length];
+const cordLetter = i => i < 26 ? String.fromCharCode(65+i) : 'A' + String.fromCharCode(65+i-26);
+
+function layout(lines, w, h) {
+  const pad = 0.12, opts = [[false, 7, 9.5], [true, 9.5, 7]].map(([land, cw, ch]) => {
+    const cols = Math.max(1, Math.ceil((w+pad*2)/cw - 1e-9)), rows = Math.max(1, Math.ceil((h+pad*2)/ch - 1e-9));
+    const x0 = (w-cols*cw)/2, y0 = (h-rows*ch)/2, used = Array.from({ length: rows }, () => new Array(cols).fill(false));
+    for (const c of lines) for (const l of c) for (const [x, y] of l) {
+      const i = Math.min(cols-1, Math.max(0, Math.floor((x-x0)/cw))), j = Math.min(rows-1, Math.max(0, Math.floor((y-y0)/ch))); used[j][i] = true;
+    }
+    const sheets = []; used.forEach((r, j) => r.forEach((u, i) => { if (u) sheets.push({ r: j, c: i, id: String.fromCharCode(65+j)+(i+1), x: x0+i*cw, y: y0+j*ch }); }));
+    return { land, cw, ch, cols, rows, x0, y0, used, sheets };
+  });
+  return opts[1].sheets.length < opts[0].sheets.length ? opts[1] : opts[0];
+}
+function simplify(p, tol) {                      // drop points that sit on a straight run
+  if (p.length < 3) return p;
+  const keep = new Uint8Array(p.length), st = [[0, p.length-1]]; keep[0] = keep[p.length-1] = 1;
+  while (st.length) {
+    const [a, b] = st.pop(), A = p[a], B = p[b], dx = B[0]-A[0], dy = B[1]-A[1], L = Math.hypot(dx, dy) || 1e-9; let m = 0, k = -1;
+    for (let i = a+1; i < b; i++) { const d = Math.hypot(dx, dy) < 1e-9 ? Math.hypot(p[i][0]-A[0], p[i][1]-A[1]) : Math.abs((p[i][0]-A[0])*dy-(p[i][1]-A[1])*dx)/L; if (d > m) { m = d; k = i; } }
+    if (m > tol) { keep[k] = 1; st.push([a, k], [k, b]); }
+  }
+  return p.filter((_, i) => keep[i]);
+}
+const HW = [278,278,355,556,556,889,667,191,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,278,278,584,584,584,556,1015,667,667,722,722,667,611,778,722,278,500,667,556,833,722,778,667,778,722,667,611,722,667,944,667,667,611,278,278,278,469,556,333,556,556,500,556,556,278,556,556,222,222,500,222,833,556,556,556,556,333,500,278,556,500,722,500,500,500,334,260,334,584];
+const plain = s => String(s).replace(/[\u2018\u2019]/g, "'").replace(/[\u201c\u201d]/g, '"').replace(/[\u2013\u2014]/g, '-').replace(/[^\x20-\x7e\xa0-\xff]/g, '?');
+const width = (s, z) => { let w = 0; for (const c of plain(s)) w += HW[c.charCodeAt(0)-32] || 556; return w*z/1000; };
+const n = v => (Math.round(v*100)/100).toString();
+const rgb = h => [1, 3, 5].map(i => (parseInt(h.slice(i, i+2), 16)/255).toFixed(3)).join(' ');
+
+function makePdf(job) {
+  const L = job.layout, pages = [];
+  const lines = job.lines.map(c => c.map(l => simplify(l, 0.002)));
+  const page = (pw, ph) => {
+    const o = [], X = x => n(x*72), Y = y => n((ph-y)*72);
+    const t = { o, pw, ph,
+      text(s, x, y, z, opt) { opt = opt || {}; const w = width(s, z)*(opt.bold ? 1.06 : 1)/72; if (opt.mid) x -= w/2; if (opt.end) x -= w;
+        o.push(`BT /F${opt.bold ? 2 : 1} ${z} Tf ${rgb(opt.color || '#222222')} rg ${X(x)} ${Y(y)} Td (${plain(s).replace(/[\\()]/g, '\\$&')}) Tj ET`); },
+      line(x1, y1, x2, y2, c, w, dash) { o.push(`${rgb(c)} RG ${w} w [${dash || ''}] 0 d ${X(x1)} ${Y(y1)} m ${X(x2)} ${Y(y2)} l S [] 0 d`); },
+      box(x, y, w, h, c, lw, fill) { o.push(`${fill ? rgb(fill)+' rg ' : ''}${rgb(c)} RG ${lw} w ${X(x)} ${Y(y+h)} ${n(w*72)} ${n(h*72)} re ${fill ? 'B' : 'S'}`); },
+      dot(x, y, r, c, lw, fill) { const k = r*0.5523, q = (a, b) => X(x+a)+' '+Y(y+b);
+        o.push(`${rgb(fill)} rg ${rgb(c)} RG ${lw} w ${q(r,0)} m ${q(r,k)} ${q(k,r)} ${q(0,r)} c ${q(-k,r)} ${q(-r,k)} ${q(-r,0)} c ${q(-r,-k)} ${q(-k,-r)} ${q(0,-r)} c ${q(k,-r)} ${q(r,-k)} ${q(r,0)} c b`); },
+      clip(x, y, w, h) { o.push(`q ${X(x)} ${Y(y+h)} ${n(w*72)} ${n(h*72)} re W n`); }, end() { o.push('Q'); },
+      // pattern lines, moved by dx,dy and scaled by k, keeping only what falls in the window
+      pattern(dx, dy, k, lw, win) {
+        lines.forEach((c, i) => {
+          const d = [];
+          for (const l of c) { let pen = false;
+            for (let j = 1; j < l.length; j++) {
+              const a = l[j-1], b = l[j];
+              if (win && (Math.max(a[0], b[0]) < win[0] || Math.min(a[0], b[0]) > win[2] || Math.max(a[1], b[1]) < win[1] || Math.min(a[1], b[1]) > win[3])) { pen = false; continue; }
+              if (!pen) d.push(`${X(a[0]*k+dx)} ${Y(a[1]*k+dy)} m`); d.push(`${X(b[0]*k+dx)} ${Y(b[1]*k+dy)} l`); pen = true;
+            } }
+          if (d.length) o.push(`${rgb(cordColor(i)[1])} RG ${n(lw)} w 1 j 0 J ${d.join(' ')} S`);
+        });
+      } };
+    pages.push(t); return t;
+  };
+  /* first page: what it is, how much cord, and the map of sheets */
+  {
+    const p = page(8.5, 11), many = job.lines.length;
+    p.text(job.name, 0.6, 0.95, 22, { bold: true });
+    p.text(job.sizeText, 0.6, 1.25, 12); p.text(job.cordText, 0.6, 1.47, 12);
+    const rowsC = Math.min(many, 14), tabH = 0.55 + rowsC*0.23, top = 1.85, bh = Math.min(6.1, 11 - top - 1.95 - tabH), bw = 7.3;
+    const tw = L.cols*L.cw, th = L.rows*L.ch, k = Math.min(bw/tw, bh/th), ox = 0.6 + (bw-tw*k)/2 - L.x0*k, oy = top - L.y0*k;
+    p.pattern(ox, oy, k, Math.max(0.7, Math.min(2, 60*k)));
+    L.sheets.forEach(s => { p.line(s.x*k+ox, s.y*k+oy, (s.x+L.cw)*k+ox, s.y*k+oy, '#9aa3ad', 0.6, '3 2'); p.line(s.x*k+ox, (s.y+L.ch)*k+oy, (s.x+L.cw)*k+ox, (s.y+L.ch)*k+oy, '#9aa3ad', 0.6, '3 2');
+      p.line(s.x*k+ox, s.y*k+oy, s.x*k+ox, (s.y+L.ch)*k+oy, '#9aa3ad', 0.6, '3 2'); p.line((s.x+L.cw)*k+ox, s.y*k+oy, (s.x+L.cw)*k+ox, (s.y+L.ch)*k+oy, '#9aa3ad', 0.6, '3 2');
+      p.text(s.id, s.x*k+ox+0.07, s.y*k+oy+0.17, 10, { bold: true, color: '#59636e' }); });
+    let y = top + th*k + 0.42;
+    p.text(many > 1 ? 'Cord to cut, one piece per color' : 'Cord to cut', 0.6, y, 12, { bold: true }); y += 0.25;
+    job.cords.slice(0, rowsC).forEach((c, i) => {
+      p.line(0.6, y-0.05, 1.05, y-0.05, cordColor(i)[1], 3);
+      p.text((many > 1 ? cordLetter(i)+'  '+cordColor(i)[0]+':  ' : '')+c, 1.15, y, 11); y += 0.23;
+    });
+    if (many > rowsC) p.text(`and ${many-rowsC} more, listed on the page`, 1.15, y, 11);
+    y = 9.5;
+    p.text('Print at 100% (Actual size). Do not use Fit to page.', 0.6, y, 12, { bold: true });
+    p.text(`Cut each sheet along its dashed lines and tape the sheets edge to edge in the order shown (${L.sheets.length} ${L.sheets.length === 1 ? 'sheet' : 'sheets'}).`, 0.6, y+0.22, 10.5);
+    p.text('A break in a line is where that cord goes under.', 0.6, y+0.42, 10.5);
+    p.line(0.6, y+0.8, 3.6, y+0.8, '#222222', 1); for (let i = 0; i <= 12; i++) p.line(0.6+i/4, y+0.8, 0.6+i/4, y+0.8-(i%4 ? 0.06 : 0.13), '#222222', 1);
+    p.text('This line must measure exactly 3 inches.', 3.75, y+0.83, 10.5);
+  }
+  /* the full-size sheets */
+  const pw = L.land ? 11 : 8.5, ph = L.land ? 8.5 : 11, has = (r, c) => L.used[r] && L.used[r][c], id = (r, c) => String.fromCharCode(65+r)+(c+1);
+  L.sheets.forEach(s => {
+    const p = page(pw, ph), a = MARGIN+LAP, dx = a-s.x, dy = a-s.y, win = [s.x-LAP, s.y-LAP, s.x+L.cw+LAP, s.y+L.ch+LAP], rt = a+L.cw, bt = a+L.ch;
+    p.clip(MARGIN, MARGIN, L.cw+2*LAP, L.ch+2*LAP);
+    if (job.grid) for (let v = Math.ceil(win[0]); v <= win[2]; v++) p.line(v+dx, MARGIN, v+dx, bt+LAP, '#d3d9df', 0.4);
+    if (job.grid) for (let v = Math.ceil(win[1]); v <= win[3]; v++) p.line(MARGIN, v+dy, rt+LAP, v+dy, '#d3d9df', 0.4);
+    p.pattern(dx, dy, 1, job.every ? 1.2 : 2.2, win);
+    (job.tags || []).forEach((t, i) => { if (t[0] < win[0] || t[0] > win[2] || t[1] < win[1] || t[1] > win[3]) return; p.dot(t[0]+dx, t[1]+dy, 0.11, cordColor(i)[1], 1.2, '#ffffff'); p.text(cordLetter(i), t[0]+dx, t[1]+dy+0.045, 9, { bold: true, mid: true }); });
+    p.end();
+    const g = '#7b8591', cut = (x1, y1, x2, y2) => p.line(x1, y1, x2, y2, g, 0.7, '5 4');
+    if (L.sheets.length > 1) {
+      cut(a, MARGIN, a, bt+LAP); cut(rt, MARGIN, rt, bt+LAP); cut(MARGIN, a, rt+LAP, a); cut(MARGIN, bt, rt+LAP, bt);
+      const m = (r, c) => has(r, c) ? 'to '+id(r, c) : '';
+      p.text(m(s.r-1, s.c), a+L.cw/2, MARGIN-0.06, 8, { mid: true, color: g }); p.text(m(s.r+1, s.c), a+L.cw/2, bt+LAP+0.13, 8, { mid: true, color: g });
+      if (has(s.r, s.c-1)) p.text(id(s.r, s.c-1), 0.24, a+L.ch/2, 8, { color: g }); if (has(s.r, s.c+1)) p.text(id(s.r, s.c+1), pw-0.24, a+L.ch/2, 8, { end: true, color: g });
+    }
+    p.text(L.sheets.length > 1 ? 'Sheet '+s.id : '', MARGIN, ph-0.27, 11, { bold: true }); p.text(job.name+', '+job.sizeShort, MARGIN+(L.sheets.length > 1 ? 0.95 : 0), ph-0.27, 8.5, { color: '#59636e' });
+    p.line(rt-0.75, ph-0.3, rt+0.25, ph-0.3, '#222222', 0.9); p.line(rt-0.75, ph-0.35, rt-0.75, ph-0.25, '#222222', 0.9); p.line(rt+0.25, ph-0.35, rt+0.25, ph-0.25, '#222222', 0.9);
+    p.text('1 inch', rt-0.82, ph-0.27, 8, { end: true, color: '#59636e' });
+  });
+  /* write the file */
+  const out = ['%PDF-1.4\n%\xe2\xe3\xcf\xd3\n'], off = []; let len = out[0].length;
+  const obj = s => { off.push(len); const t = `${off.length} 0 obj\n${s}\nendobj\n`; out.push(t); len += t.length; };
+  obj('<< /Type /Catalog /Pages 2 0 R /ViewerPreferences << /PrintScaling /None /Duplex /Simplex >> >>');
+  obj(`<< /Type /Pages /Count ${pages.length} /Kids [${pages.map((_, i) => `${6+i*2} 0 R`).join(' ')}] >>`);
+  obj('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>');
+  obj('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>');
+  obj(`<< /Title (${plain(job.name).replace(/[\\()]/g, '\\$&')}) /Creator (Flat knot patterns) >>`);
+  pages.forEach((p, i) => { const s = p.o.join('\n');
+    obj(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${p.pw*72} ${p.ph*72}] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents ${7+i*2} 0 R >>`);
+    obj(`<< /Length ${s.length} >>\nstream\n${s}\nendstream`); });
+  const xr = len; out.push(`xref\n0 ${off.length+1}\n0000000000 65535 f \n${off.map(o => String(o).padStart(10, '0')+' 00000 n \n').join('')}trailer\n<< /Size ${off.length+1} /Root 1 0 R /Info 5 0 R >>\nstartxref\n${xr}\n%%EOF`);
+  const str = out.join(''), b = new Uint8Array(str.length); for (let i = 0; i < str.length; i++) b[i] = str.charCodeAt(i) & 255;
+  return b;
+}
+root.Sheets = { layout, makePdf, cordColor, cordLetter, MARGIN, LAP };
+})(typeof globalThis !== 'undefined' ? globalThis : window);
+
+</script>
+<script>
+/* Page behaviour: settings, board preview, catalog, tracing and saving. */
+{
+const K = Knots, C = Catalog, S = Sheets, $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const KEY = 'flat-knot-patterns';
+const DIA = [[1/16,'1/16 in'],[3/32,'3/32 in'],[1/8,'1/8 in'],[5/32,'5/32 in (paracord 550)'],[3/16,'3/16 in'],[1/4,'1/4 in'],[5/16,'5/16 in'],[3/8,'3/8 in'],[7/16,'7/16 in'],[1/2,'1/2 in'],[5/8,'5/8 in'],[3/4,'3/4 in'],[1,'1 in']];
+const num = v => String(Math.round(v*100)/100);
+const feet = v => { let i = Math.ceil(v); const f = Math.floor(i/12); i -= f*12; return f ? `${f} ft${i ? ` ${i} in` : ''}` : `${i} in`; };
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const diaName = d => { const f = DIA.find(x => Math.abs(x[0]-d) < 1e-6); return f ? f[1].replace(/ \(.*/, '') : num(d)+' in'; };
+const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+
+/* ---------- state ---------- */
+let mine = [];
+const st = { id: C.list[0].id, p: null, w: 14, h: 9, lock: true, dia: 0.375, times: 4, extra: 15, every: false, flip: false, grid: false };
+const all = () => mine.concat(C.list), entry = () => all().find(k => k.id === st.id) || C.list[0];
+const params = () => st.p || entry().p;
+const title = () => { const e = entry(); return !st.p || same(st.p, e.p) ? e.name : C.nameOf(e.gen, st.p); };
+const drawNow = asp => C.draw(entry().gen, params(), asp);
+function store() {
+  try { localStorage.setItem(KEY, JSON.stringify({ st, mine })); } catch (e) { /* private browsing: nothing is kept */ }
+  window.claude?.hot?.snapshot(() => ({ st, mine, trace: { cords: T.cords, name: $('tName').value, open: !$('trace').hidden } }));
+}
+
+/* ---------- size ---------- */
+const band = () => st.dia*st.times;
+function shape() { const e = entry(); if (e.free) return null; const b = K.bounds(drawNow()); return b.w/b.h; }
+function natural(from) {                                 // set the other side from this one
+  const e = entry(), bw = band();
+  if (e.free) { const a = e.aspect; if (from === 'h') st.w = st.h*a; else st.h = st.w/a; }
+  else { const r = shape(); if (from === 'h') st.w = (st.h-bw)*r+bw; else st.h = (st.w-bw)/r+bw; }
+  st.w = Math.round(st.w*100)/100; st.h = Math.round(st.h*100)/100;
+}
+function fitLong(long) {
+  const e = entry(), wide = e.free ? e.aspect >= 1 : shape() >= 1;
+  if (wide) { st.w = long; natural('w'); } else { st.h = long; natural('h'); }
+}
+
+/* ---------- build the pattern at its real size, in inches ---------- */
+let now = null;
+function build() {
+  const bw = band(), cw = st.w-bw, ch = st.h-bw;
+  if (!(cw > 0.4 && ch > 0.4)) return null;
+  const comps = K.fit(drawNow(st.w/st.h), cw, ch).map(finer), an = K.analyze(comps, st.flip !== !!entry().flip), crowd = K.crowding(an, bw);
+  const lay = S.layout(comps.map(c => [c]), cw, ch);
+  const lens = K.cordLengths(an, st.dia, st.times).map(v => v*(1+st.extra/100));
+  return { comps, an, crowd, lay, lens, cw, ch, bw };
+}
+function finer(c) {                                       // more points on big mats, so curves stay smooth in print
+  let L = 0; c.forEach((p, i) => { const q = c[(i+1)%c.length]; L += Math.hypot(q[0]-p[0], q[1]-p[1]); });
+  const m = Math.min(8, Math.ceil(L/c.length/0.07)); return m > 1 ? K.spline(c, m, 1/3) : c;
+}
+function lines(b, gap) {
+  if (!st.every || st.times < 2) return K.strokes(b.comps, b.an, d => Math.min(d*0.36, gap));
+  const out = b.comps.map(() => []);
+  for (let i = 0; i < st.times; i++) {
+    const o = (i-(st.times-1)/2)*st.dia, sh = b.comps.map(c => K.offset(c, o));
+    K.strokes(b.comps, b.an, (d, x) => Math.min(d*0.46, (b.bw/2-st.dia*0.2)/Math.max(0.5, x.sin)), sh).forEach((l, c) => out[c].push(...l));
+  }
+  return out;
+}
+function tags(b) {                                        // a letter beside each cord when there are several
+  if (b.comps.length < 2) return [];
+  const used = [];
+  return b.comps.map((c, ci) => {
+    const v = b.an.visits[ci], L = b.an.cum[ci], T = b.an.len[ci], opts = [];
+    if (!v.length) { const p = c[0]; used.push(p); return p; }
+    v.forEach((o, i) => {
+      const q = v[(i+1)%v.length], d = ((q.s-o.s)%T+T)%T || T, m = (o.s+d/2)%T; let k = 0; while (k < c.length-1 && L[k+1] < m) k++;
+      const p = c[k], n = c[(k+1)%c.length], l = Math.hypot(n[0]-p[0], n[1]-p[1]) || 1; let nx = (n[1]-p[1])/l, ny = -(n[0]-p[0])/l;
+      if (nx*(p[0]-b.cw/2)+ny*(p[1]-b.ch/2) < 0) { nx = -nx; ny = -ny; }
+      const at = [clamp(p[0]+nx*0.2, 0, b.cw), clamp(p[1]+ny*0.2, 0, b.ch)], near = used.length ? Math.min(...used.map(u => Math.hypot(u[0]-at[0], u[1]-at[1]))) : 1;
+      opts.push([Math.min(d, 1.5) + Math.min(near, 1), at]);
+    });
+    opts.sort((x, y) => y[0]-x[0]); used.push(opts[0][1]); return opts[0][1];
+  });
+}
+const dOf = l => 'M'+l.map(p => p[0].toFixed(3)+' '+p[1].toFixed(3)).join('L');
+
+/* ---------- board ---------- */
+let zoom = 1;
+function board(b) {
+  const L = b.lay, tw = L.cols*L.cw, th = L.rows*L.ch, big = Math.max(tw, th), m = big*0.075+0.3, fs = big*0.032+0.12;
+  const x0 = Math.min(L.x0, -b.bw/2)-m*1.25, y0 = Math.min(L.y0, -b.bw/2)-m*1.25, x1 = Math.max(L.x0+tw, b.cw+b.bw/2)+m*0.6, y1 = Math.max(L.y0+th, b.ch+b.bw/2)+m*0.6;
+  const sw = Math.max(0.035, big*0.0042), e = -b.bw/2, X = b.cw+b.bw/2, Y = b.ch+b.bw/2, ty = Math.min(L.y0, e)-m*0.45, tx = Math.min(L.x0, e)-m*0.45;
+  let s = '<defs><pattern id="inch" width="1" height="1" patternUnits="userSpaceOnUse"><path d="M0 0H1M0 0V1" stroke="#fff" stroke-opacity=".13" stroke-width=".03" fill="none"/></pattern></defs>';
+  s += `<rect x="${x0-60}" y="${y0-60}" width="${x1-x0+120}" height="${y1-y0+120}" fill="url(#inch)"/>`;
+  L.sheets.forEach(t => {
+    s += `<rect x="${t.x}" y="${t.y}" width="${L.cw}" height="${L.ch}" fill="#fff" stroke="#c3cad2" stroke-width="${sw*0.5}"/>`;
+    if (st.grid) { let d = ''; for (let v = Math.ceil(t.x); v < t.x+L.cw; v++) d += `M${v} ${t.y}v${L.ch}`; for (let v = Math.ceil(t.y); v < t.y+L.ch; v++) d += `M${t.x} ${v}h${L.cw}`; s += `<path d="${d}" stroke="#d8dde3" stroke-width="${sw*0.35}"/>`; }
+    s += `<text x="${t.x+0.16+big*0.01}" y="${t.y+0.12+fs*0.8}" font-size="${fs*0.8}" font-weight="600" fill="#8c97a3">${t.id}</text>`;
+  });
+  const g = Math.max(0.1, sw*1.9);
+  lines(b, g).forEach((c, i) => { s += `<path d="${c.map(dOf).join('')}" fill="none" stroke="${S.cordColor(i)[1]}" stroke-width="${st.every && st.times > 1 ? Math.min(sw*0.6, st.dia*0.45) : sw}" stroke-linejoin="round"/>`; });
+  const r = Math.max(0.11, sw*2.6);
+  tags(b).forEach((t, i) => { s += `<circle cx="${t[0]}" cy="${t[1]}" r="${r}" fill="#fff" stroke="${S.cordColor(i)[1]}" stroke-width="${sw*0.5}"/><text x="${t[0]}" y="${t[1]+r*0.42}" font-size="${r*1.25}" font-weight="800" text-anchor="middle" fill="#222">${S.cordLetter(i)}</text>`; });
+  const pins = new Map(), q = Math.max(0.09, big*0.0075);   // one pin at each corner, moved in at the outside edge
+  L.sheets.forEach(t => { for (const a of [0, 1]) for (const c of [0, 1]) { const x = t.x+a*L.cw, y = t.y+c*L.ch, k = x.toFixed(2)+','+y.toFixed(2), o = pins.get(k) || { x, y, dx: 0, dy: 0 }; o.dx += a ? -1 : 1; o.dy += c ? -1 : 1; o.n = (o.n || 0)+1; pins.set(k, o); } });
+  pins.forEach(o => { if (o.n === 1 && o.dx > 0 && o.dy > 0) return; const x = o.x+o.dx/o.n*0.3, y = o.y+o.dy/o.n*0.3; s += `<circle cx="${x+q*0.35}" cy="${y+q*0.45}" r="${q}" fill="#000" fill-opacity=".18"/><circle cx="${x}" cy="${y}" r="${q}" fill="#c8281e"/>`; });
+  const dl = `stroke="#fff" stroke-width="${sw*0.6}"`, k = fs*0.35;
+  s += `<path d="M${e} ${ty}H${X}M${e} ${ty-k}v${2*k}M${X} ${ty-k}v${2*k}M${tx} ${e}V${Y}M${tx-k} ${e}h${2*k}M${tx-k} ${Y}h${2*k}" ${dl} fill="none"/>`;
+  s += `<text x="${(e+X)/2}" y="${ty-k*1.1}" font-size="${fs*1.15}" font-weight="800" text-anchor="middle" fill="#fff">${num(st.w)} in</text><text transform="translate(${tx-k*1.1} ${(e+Y)/2}) rotate(-90)" font-size="${fs*1.15}" font-weight="800" text-anchor="middle" fill="#fff">${num(st.h)} in</text>`;
+  const v = $('board'); v.setAttribute('viewBox', `${x0} ${y0} ${x1-x0} ${y1-y0}`); v.innerHTML = s;
+}
+function setZoom(z) { zoom = clamp(z, 1, 5); const v = $('board'), o = $('boardScroll'), cx = (o.scrollLeft+o.clientWidth/2)/o.scrollWidth, cy = (o.scrollTop+o.clientHeight/2)/o.scrollHeight; v.style.width = v.style.height = zoom*100+'%'; o.scrollLeft = cx*o.scrollWidth-o.clientWidth/2; o.scrollTop = cy*o.scrollHeight-o.clientHeight/2; $('zoomOut').disabled = zoom <= 1; $('zoomIn').disabled = zoom >= 5; }
+
+/* ---------- panel ---------- */
+function counts() {
+  const e = entry(), defs = C.COUNTS[e.gen], p = params();
+  $('counts').hidden = !defs; if (!defs) { $('counts').innerHTML = ''; delete $('counts').dataset.key; return; }
+  const key = e.gen+defs.map(d => d[0]).join();
+  if ($('counts').dataset.key !== key) {
+    $('counts').dataset.key = key;
+    $('counts').innerHTML = defs.map(([k, l, a, z]) => `<div><label for="c_${k}">${l}</label><div class="step"><button type="button" data-step="c_${k}" data-by="-1" aria-label="Fewer: ${l}">&minus;</button><input id="c_${k}" data-count="${k}" type="number" inputmode="numeric" min="${a}" max="${z}" step="1"><button type="button" data-step="c_${k}" data-by="1" aria-label="More: ${l}">+</button></div></div>`).join('');
+  }
+  defs.forEach(([k]) => { const i = $('c_'+k); if (document.activeElement !== i) i.value = p[k]; });
+}
+function setCount(k, v) {
+  const e = entry(), d = C.COUNTS[e.gen].find(x => x[0] === k); if (!d || !isFinite(v)) return;
+  const p = Object.assign({}, params(), { [k]: clamp(Math.round(v), d[2], d[3]) });
+  if (e.gen === 'star') p.skip = clamp(p.skip, 2, Math.ceil(p.points/2)-1);
+  const long = Math.max(st.w, st.h); st.p = p; if (st.lock) fitLong(long); render();
+}
+function single() {                                       // offer nearby counts that need only one cord
+  const e = entry(), defs = C.COUNTS[e.gen], box = $('oneCord'); box.hidden = true;
+  if (!defs || !now || now.comps.length < 2) return;
+  const [k, , a, z] = defs[defs.length-1], p = params(), got = [];
+  for (let d = 1; d <= 5 && got.length < 2; d++) for (const s of [-d, d]) { const v = p[k]+s; if (v < a || v > z || got.length > 1) continue; try { if (C.draw(e.gen, Object.assign({}, p, { [k]: v }), 1.4).length === 1) got.push(v); } catch (x) { /* not a valid size */ } }
+  const word = { bights: 'bights', down: 'bights down', length: 'long', skip: 'skipped' }[k]; if (!got.length || !word) return;
+  box.hidden = false; box.innerHTML = `<p class="small" style="margin-bottom:6px">This one takes ${now.comps.length} cords. To tie it with one cord:</p><div class="acts">${got.sort((x, y) => x-y).map(v => `<button type="button" data-set="${k}" data-v="${v}">${v} ${word}</button>`).join('')}</div>`;
+}
+function fitNote(b) {
+  const box = $('fit'), acts = []; box.className = '';
+  if (!b) { box.className = 'bad'; $('fitText').textContent = `The cord is too thick for this size. ${st.times} times around with ${diaName(st.dia)} cord makes a band ${num(band())} in wide.`; $('fitActs').innerHTML = ''; return; }
+  const c = b.crowd, room = Math.floor(st.times/c+0.02), k = c/0.85, nw = Math.round((b.cw*k+b.bw)*4)/4, nh = Math.round((b.ch*k+b.bw)*4)/4;
+  if (c > 1.02) {
+    box.className = 'bad'; $('fitText').textContent = `Too tight. The cords will crowd each other where they cross.`;
+    if (room >= 1 && room < st.times) acts.push(`<button type="button" data-times="${room}">Go around ${room === 1 ? 'once' : room+' times'}</button>`);
+    if (nw <= 96 && nh <= 96) acts.push(`<button type="button" data-size="${nw}x${nh}">Make it ${num(nw)} × ${num(nh)} in</button>`);
+  } else if (c > 0.66) $('fitText').textContent = 'Good fit. The cords will sit close together.';
+  else {
+    $('fitText').textContent = 'Open weave. There will be gaps between the cords.';
+    if (room > st.times && room <= 12) acts.push(`<button type="button" data-times="${room}">Fill it: ${room} times around</button>`);
+    if (nw >= 1.5 && nh >= 1.5) acts.push(`<button type="button" data-size="${nw}x${nh}">Make it ${num(nw)} × ${num(nh)} in</button>`);
+  }
+  $('fitActs').innerHTML = acts.join('');
+}
+function put(id, v) { const i = $(id); if (document.activeElement !== i) i.value = v; }
+function render() {
+  const e = entry(); now = build();
+  $('name').textContent = title(); $('note').textContent = [e.note, C.FAMS.find(f => f[0] === e.fam)[1]].filter(Boolean)[0];
+  counts(); single();
+  put('w', num(st.w)); put('h', num(st.h)); put('times', st.times); $('lock').checked = st.lock; $('extra').value = st.extra; $('every').checked = st.every; $('flip').checked = st.flip; $('grid').checked = st.grid;
+  const std = DIA.some(d => Math.abs(d[0]-st.dia) < 1e-6) && !$('dia').dataset.other; $('dia').value = std ? String(DIA.find(d => Math.abs(d[0]-st.dia) < 1e-6)[0]) : 'other'; $('diaOtherBox').hidden = std; put('diaOther', num(st.dia));
+  fitNote(now); $('save').disabled = !now;
+  if (now) {
+    board(now); const n = now.lay.sheets.length, tot = now.lens.reduce((a, b) => a+b, 0), many = now.comps.length > 1;
+    $('sSheets').textContent = n; $('sSheetsL').textContent = n === 1 ? 'letter sheet' : 'letter sheets'; $('sCord').textContent = feet(tot); $('sCross').textContent = now.an.cross.length;
+    $('cords').innerHTML = many ? now.lens.map((l, i) => `<li><i style="background:${S.cordColor(i)[1]}"></i>${S.cordLetter(i)}, ${S.cordColor(i)[0].toLowerCase()}: ${feet(l)}</li>`).join('') : '';
+    $('save').textContent = `Save PDF (${n+1} pages)`;
+  }
+  document.querySelectorAll('.card[aria-pressed=true]').forEach(c => c.setAttribute('aria-pressed', 'false'));
+  document.querySelector(`.card[data-id="${st.id}"]`)?.setAttribute('aria-pressed', 'true');
+  store();
+}
+function choose(id) {
+  const long = Math.max(st.w, st.h); st.id = id; st.p = null; st.flip = false; st.lock = true; fitLong(long); setZoom(1); render();
+}
+
+/* ---------- saving ---------- */
+const hosted = !!window.claude?.use, dlReady = hosted ? window.claude.use('downloads').catch(() => null) : null;
+async function saveFile(name, data, type, msg) {
+  const say = t => { msg.textContent = t; };
+  if (!hosted) { const a = document.createElement('a'), u = URL.createObjectURL(new Blob([data], { type })); a.href = u; a.download = name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 30000); say('Saved to your downloads.'); return true; }
+  say('Getting the file ready.'); const d = await dlReady;
+  if (!d) { say('Files can\u2019t be saved from this view. Open this page in Claude while signed in, or use the offline copy of the page.'); return false; }
+  try { await d.save({ filename: name, data: new Blob([data], { type }) }); say('Saved.'); return true; }
+  catch (x) {
+    say({ declined: 'Not saved. Press the button again when you\u2019re ready.', rate_limited: 'Please wait a moment, then try again.', host_unavailable: 'This app can\u2019t save files. Open the page in a web browser to save the PDF.' }[x?.code] || 'The file could not be saved here. Try opening the page in a web browser.'); return false;
+  }
+}
+const fileName = s => s.replace(/\u00d7/g, 'x').replace(/[^\p{L}\p{N} ._-]/gu, '').replace(/\s+/g, ' ').trim() || 'Knot';
+function pdfJob() {
+  const b = now, size = `${num(st.w)} × ${num(st.h)} in`;
+  return { name: title(), sizeText: `Finished size ${size}, outer edge to outer edge`, sizeShort: size, cordText: `${diaName(st.dia)} cord, ${st.times === 1 ? 'once' : st.times+' times'} around. ${b.an.cross.length} crossings, over one and under one.`,
+    cords: b.lens.map(l => feet(l) + (st.extra ? `, including ${st.extra}% spare` : '')), lines: lines(b, 0.14), layout: b.lay, tags: tags(b), every: st.every && st.times > 1, grid: st.grid };
+}
+$('save').onclick = () => { if (!now) return; saveFile(fileName(`${title()} ${num(st.w)}x${num(st.h)} in`)+'.pdf', S.makePdf(pdfJob()), 'application/pdf', $('saveMsg')); };
+
+/* ---------- catalog ---------- */
+let fam = 'all';
+const info = new Map();
+function thumb(k) {
+  if (info.has(k.id)) return info.get(k.id);
+  let c = C.draw(k.gen, k.p, k.aspect); const b = K.bounds(c), s = 100/Math.max(b.w, b.h); c = K.fit(c, b.w*s, b.h*s);
+  const an = K.analyze(c, k.flip), med = an.cross.length ? an.len.reduce((x, y) => x+y, 0)/(2*an.cross.length) : 40, sw = clamp(med*0.2, 0.9, 4);
+  const d = K.strokes(c, an, g => Math.min(g*0.36, med*0.26)).map((l, i) => `<path stroke="${S.cordColor(i)[1]}" d="${l.map(p => 'M'+p.filter((_, j) => j % 2 === 0 || j === p.length-1).map(q => q[0].toFixed(1)+' '+q[1].toFixed(1)).join('L')).join('')}"/>`).join('');
+  const r = { svg: `<svg viewBox="${-sw+(b.w*s-100)/2} ${-sw+(b.h*s-100)/2} ${100+2*sw} ${100+2*sw}" fill="none" stroke-width="${sw}" aria-hidden="true">${d}</svg>`, n: an.cross.length, c: c.length };
+  info.set(k.id, r); return r;
+}
+const cordsOf = k => { if (k.cords === undefined) k.cords = info.get(k.id)?.c ?? C.draw(k.gen, k.p, k.aspect).length; return k.cords; };
+const io = new IntersectionObserver(es => es.forEach(x => { if (!x.isIntersecting) return; io.unobserve(x.target); const k = all().find(q => q.id === x.target.dataset.id); if (!k) return; const t = thumb(k); x.target.querySelector('.pic').innerHTML = t.svg; x.target.querySelector('.txt span').textContent = `${t.n} crossings, ${t.c} ${t.c === 1 ? 'cord' : 'cords'}`; }), { rootMargin: '500px' });
+const flat = s => s.toLowerCase().replace(/\u00d7/g, 'x').replace(/[\u2019']/g, '').replace(/ lead x (\d+) bight/, 'x$1 lead bight').replace(/(\d) x (\d)/g, '$1x$2');
+function catalog() {
+  const q = flat($('q').value.trim()).split(/\s+/).filter(Boolean), one = $('single').checked;
+  const hit = k => { if (fam !== 'all' && k.fam !== fam) return false; if (q.length) { const t = flat(k.name+' '+(k.also || '')+' '+C.FAMS.find(f => f[0] === k.fam)[1]); if (!q.every(w => t.includes(w))) return false; } return !one || cordsOf(k) === 1; };
+  const count = f => all().filter(k => f === 'all' || k.fam === f).length, fams = C.FAMS.slice(); fams.unshift(fams.pop());
+  $('chips').innerHTML = [['all', 'All knots'], ...C.FAMS].map(([f, l]) => `<button type="button" data-fam="${f}" aria-pressed="${f === fam}">${l} (${count(f)})</button>`).join('');
+  io.disconnect();
+  let n = 0; const html = fams.map(([f, l]) => {
+    const ks = all().filter(k => k.fam === f && hit(k)); n += ks.length;
+    if (!ks.length && !(f === 'mine' && fam === 'mine')) return '';
+    const tools = f === 'mine' ? `<p class="small" style="margin-top:12px">Knots you trace are kept in this browser. To use them on another device, save them to a file and load it there.</p><div class="mineRow"><button type="button" id="mOut"${mine.length ? '' : ' disabled'}>Save my knots to a file</button><button type="button" id="mIn">Load knots from a file</button><button type="button" id="mTrace">Trace a knot</button></div><p id="mMsg" class="small" role="status"></p>` : '';
+    return `<div class="group"><h3>${l}</h3><div class="cards">${ks.map(k => `<button type="button" class="card" data-id="${esc(k.id)}" aria-pressed="${k.id === st.id}"><span class="pic"></span><span class="txt">${esc(k.name)}<span>&nbsp;</span></span></button>`).join('')}</div>${f === 'mine' && ks.length ? `<div class="mineRow">${ks.map(k => `<button type="button" data-drop="${esc(k.id)}">Remove ${esc(k.name)}</button>`).join('')}</div>` : ''}${tools}</div>`;
+  }).join('');
+  $('list').innerHTML = html || '<p style="margin-top:24px">No knots match. Try a shorter search, or turn off \u201cOne cord only\u201d.</p>';
+  document.querySelectorAll('.card').forEach(c => io.observe(c));
+}
+const calm = matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth';
+$('list').onclick = e => {
+  const c = e.target.closest('.card'), d = e.target.closest('[data-drop]');
+  if (c) { choose(c.dataset.id); scrollTo({ top: $('bench').offsetTop, behavior: calm }); $('name').focus({ preventScroll: true }); }
+  if (d) { const i = mine.findIndex(k => k.id === d.dataset.drop); if (i >= 0) { mine.splice(i, 1); if (!all().some(k => k.id === st.id)) choose(C.list[0].id); else store(); catalog(); } }
+  if (e.target.id === 'mTrace') openTrace();
+  if (e.target.id === 'mOut') saveFile('My traced knots.json', JSON.stringify({ knots: mine }), 'application/json', $('mMsg'));
+  if (e.target.id === 'mIn') { const f = document.createElement('input'); f.type = 'file'; f.accept = '.json,application/json'; f.onchange = async () => {
+    try { const got = JSON.parse(await f.files[0].text()).knots.map(clean).filter(Boolean); got.forEach(k => { if (!mine.some(m => m.id === k.id)) mine.push(k); }); info.clear(); store(); catalog(); $('mMsg').textContent = `Loaded ${got.length} ${got.length === 1 ? 'knot' : 'knots'}.`; }
+    catch (x) { $('mMsg').textContent = 'That file isn\u2019t a saved knot file.'; } }; f.click(); }
+};
+function clean(k) {                                       // accept only well-formed traced knots
+  try { const paths = k.p.paths.map(p => p.map(q => [+q[0], +q[1]])); if (!paths.length || paths.some(p => p.length < 3 || p.some(q => !isFinite(q[0]+q[1])))) return null;
+    return { id: 'm'+String(k.id).replace(/\W/g, '').slice(1, 20), fam: 'mine', name: String(k.name).slice(0, 60) || 'My knot', gen: 'traced', p: { paths, n: 12 }, flip: !!k.flip, note: 'Traced from a picture.' }; } catch (e) { return null; }
+}
+$('chips').onclick = e => { const b = e.target.closest('[data-fam]'); if (b) { fam = b.dataset.fam; const x = $('chips').scrollLeft; catalog(); $('chips').scrollLeft = x; $('chips').querySelector(`[data-fam=${fam}]`).focus({ preventScroll: true }); } };
+$('q').oninput = catalog; $('single').onchange = catalog;
+$('toKnots').onclick = () => $('knots').scrollIntoView({ behavior: calm });
+
+/* ---------- panel events ---------- */
+$('dia').innerHTML = DIA.map(([v, l]) => `<option value="${v}">${l}</option>`).join('')+'<option value="other">Other</option>';
+$('dia').onchange = () => { const v = $('dia').value; if (v === 'other') { $('dia').dataset.other = 1; $('diaOtherBox').hidden = false; $('diaOther').focus(); return; } delete $('dia').dataset.other; st.dia = +v; if (st.lock) natural('w'); render(); };
+$('diaOther').oninput = () => { const v = +$('diaOther').value; if (v >= 0.02 && v <= 3) { st.dia = v; if (st.lock) natural('w'); render(); } };
+for (const k of ['w', 'h']) { $(k).oninput = () => { const v = +$(k).value; if (!(v >= 1 && v <= 96)) return; st[k] = v; if (st.lock) natural(k); render(); }; $(k).onblur = () => { $(k).value = num(st[k]); }; }
+$('lock').onchange = () => { st.lock = $('lock').checked; if (st.lock) natural('w'); render(); };
+const setTimes = v => { if (!isFinite(v) || v < 1) return; st.times = clamp(Math.round(v), 1, 12); if (st.lock) natural('w'); render(); };
+$('times').oninput = () => setTimes(+$('times').value); $('times').onblur = () => { $('times').value = st.times; };
+$('extra').onchange = () => { st.extra = +$('extra').value; render(); };
+for (const k of ['every', 'flip', 'grid']) $(k).onchange = () => { st[k] = $(k).checked; render(); };
+$('panel').addEventListener('input', e => { if (e.target.dataset.count) setCount(e.target.dataset.count, +e.target.value); });
+$('panel').addEventListener('focusout', e => { if (e.target.dataset.count) counts(); });
+$('panel').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
+  if (d.step) { const v = +$(d.step).value + +d.by; if (d.step === 'times') setTimes(v); else setCount(d.step.slice(2), v); }
+  if (d.set) setCount(d.set, +d.v);
+  if (d.times) setTimes(+d.times);
+  if (d.size) { const [w, h] = d.size.split('x').map(Number); st.w = w; st.h = h; if (st.lock) natural('w'); render(); }
+});
+$('zoomIn').onclick = () => setZoom(zoom*1.5); $('zoomOut').onclick = () => setZoom(zoom/1.5 < 1.1 ? 1 : zoom/1.5);
+
+/* ---------- tracing ---------- */
+const T = { cords: [], cur: 0, sel: -1, undo: [], img: null, iw: 1000, ih: 750, z: 1, drag: null, out: null };
+const openTrace = () => { $('trace').hidden = false; tDraw(); $('trace').scrollIntoView({ behavior: calm }); };
+$('toTrace').onclick = openTrace; $('tClose').onclick = () => { $('trace').hidden = true; store(); };
+const snap = () => { T.undo.push(JSON.stringify(T.cords)); if (T.undo.length > 200) T.undo.shift(); };
+const cord = () => T.cords[T.cur];
+function tDraw(fast) {
+  const v = $('tSvg'), W = T.iw, H = T.ih, box = $('stage').clientWidth || 600, px = W/(box*T.z);      // px = drawing units per screen pixel
+  v.setAttribute('viewBox', `0 0 ${W} ${H}`); v.style.width = T.z*100+'%'; v.style.height = 'auto'; v.style.aspectRatio = W+'/'+H;
+  let s = T.img ? `<image href="${T.img}" width="${W}" height="${H}" opacity=".62"/>` : `<rect width="${W}" height="${H}" fill="#fff"/><path d="${Array.from({ length: Math.ceil(W/50) }, (_, i) => `M${i*50} 0V${H}`).join('')}${Array.from({ length: Math.ceil(H/50) }, (_, i) => `M0 ${i*50}H${W}`).join('')}" stroke="#e3e6ea" fill="none"/>`;
+  if (!T.img && !T.cords.length) s += `<text x="${W/2}" y="${H/2}" text-anchor="middle" font-size="30" fill="#66717d">Add a picture, or tap here to draw freehand</text>`;
+  T.cords.forEach((c, i) => {
+    const col = S.cordColor(i)[1], pts = c.pts; if (!pts.length) return;
+    if (c.shut) s += `<path d="M${K.spline(pts, 14).map(p => p[0].toFixed(1)+' '+p[1].toFixed(1)).join('L')}Z" fill="none" stroke="${col}" stroke-width="${3*px}"/>`;
+    else if (pts.length > 1) { const e = K.spline(pts, 14).slice(0, (pts.length-1)*14+1); s += `<path d="M${e.map(p => p[0].toFixed(1)+' '+p[1].toFixed(1)).join('L')}" fill="none" stroke="${col}" stroke-width="${3*px}"/>`; }
+    pts.forEach((p, j) => { const on = i === T.cur && j === T.sel, first = j === 0 && !c.shut; s += `<g class="pt" data-c="${i}" data-p="${j}"><circle cx="${p[0]}" cy="${p[1]}" r="${16*px}" fill="transparent"/><circle cx="${p[0]}" cy="${p[1]}" r="${(first ? 9 : 6)*px}" fill="${on ? '#ffc400' : first ? '#fff' : col}" stroke="${first ? col : '#fff'}" stroke-width="${(first ? 4 : 2)*px}"/></g>`; });
+  });
+  v.innerHTML = s;
+  $('tUndo').disabled = !T.undo.length; $('tDel').disabled = !(cord() && T.sel >= 0); $('tShut').disabled = !(cord() && !cord().shut && cord().pts.length > 2); $('tNew').disabled = !(cord() && cord().shut); $('tClear').disabled = !T.cords.length && !T.img;
+  if (!fast) tResult();
+}
+function tResult() {
+  const done = T.cords.filter(c => c.shut), msg = $('tMsg'), open = T.cords.some(c => !c.shut && c.pts.length);
+  T.out = null; $('tOut').innerHTML = ''; $('tSave').disabled = true;
+  if (!done.length) { msg.textContent = open ? 'Keep going along the cord, then close the loop.' : 'Your knot will appear here once a loop is closed.'; return; }
+  let paths = done.map(c => c.pts), comps = K.traced({ paths, n: 12 }), an = K.analyze(comps), extra = '';
+  if ($('tEven').checked) { const r = K.evenOut(comps); if (r) paths = r; else extra = ' The spacing couldn\u2019t be evened out for this one, so it is shown as traced.'; }
+  const b = K.bounds(paths), k = 100/Math.max(b.w, b.h); paths = paths.map(p => p.map(q => [Math.round((q[0]-b.x0)*k*100)/100, Math.round((q[1]-b.y0)*k*100)/100]));
+  T.out = { id: 'x', gen: 'traced', p: { paths, n: 12 }, flip: $('tFlip').checked }; info.delete('x'); $('tOut').innerHTML = thumb(T.out).svg; info.delete('x');
+  const n = an.cross.length, c = done.length;
+  msg.textContent = !n ? 'This loop doesn\u2019t cross itself yet. Check that you followed the cord all the way around.' : `${n} ${n === 1 ? 'crossing' : 'crossings'}, ${c} ${c === 1 ? 'cord' : 'cords'}. Check this against your picture.${open ? ' One loop is still open and isn\u2019t included.' : ''}${extra}`;
+  $('tSave').disabled = false;
+}
+const tAt = e => { const r = $('tSvg').getBoundingClientRect(); return [(e.clientX-r.left)/r.width*T.iw, (e.clientY-r.top)/r.height*T.ih]; };
+$('tSvg').addEventListener('pointerdown', e => { T.skip = false; const g = e.target.closest('.pt'); if (!g) return; e.preventDefault(); T.drag = { c: +g.dataset.c, p: +g.dataset.p, moved: false, x: e.clientX, y: e.clientY, id: e.pointerId }; });
+addEventListener('pointermove', e => { const d = T.drag; if (!d || e.pointerId !== d.id) return; if (!d.moved && Math.hypot(e.clientX-d.x, e.clientY-d.y) < 5) return; if (!d.moved) { snap(); d.moved = true; } T.cords[d.c].pts[d.p] = tAt(e); if (!cord() || cord().shut) { T.cur = d.c; T.sel = d.p; } tDraw(true); });
+const tUp = e => { const d = T.drag; if (!d || e.pointerId !== d.id) return; T.drag = null; T.skip = true; if (d.moved) { tDraw(); store(); return; }
+  const c = T.cords[d.c]; if (e.type === 'pointerup' && !c.shut && d.p === 0 && c.pts.length > 2) { snap(); c.shut = true; T.cur = d.c; T.sel = -1; }
+  else if (e.type === 'pointerup' && cord() && !cord().shut) { snap(); cord().pts.push(tAt(e)); T.sel = cord().pts.length-1; }   // the cord passes an earlier point again
+  else { T.cur = d.c; T.sel = d.p; } tDraw(); store(); };
+addEventListener('pointerup', tUp); addEventListener('pointercancel', tUp);
+$('tSvg').addEventListener('click', e => {
+  if (T.skip) { T.skip = false; return; } const p = tAt(e); let c = cord();
+  if (c && c.shut) {                                       // tap on a finished line to add a point there
+    const px = T.iw/(($('stage').clientWidth || 600)*T.z); let best = [22*px, -1, -1];
+    T.cords.forEach((q, i) => { if (!q.shut) return; K.spline(q.pts, 8).forEach((a, j) => { const d = Math.hypot(a[0]-p[0], a[1]-p[1]); if (d < best[0]) best = [d, i, Math.floor(j/8)]; }); });
+    if (best[1] < 0) { $('tMsg').textContent = 'This loop is closed. Tap its line to add a point, or press \u201cAdd another cord\u201d.'; return; }
+    snap(); T.cords[best[1]].pts.splice(best[2]+1, 0, p); T.cur = best[1]; T.sel = best[2]+1;
+  } else { snap(); if (!c) { T.cords.push(c = { pts: [], shut: false }); T.cur = T.cords.length-1; } c.pts.push(p); T.sel = c.pts.length-1; }
+  tDraw(); store();
+});
+$('tUndo').onclick = () => { if (T.undo.length) { T.cords = JSON.parse(T.undo.pop()); T.cur = Math.max(0, T.cords.length-1); T.sel = T.cords[T.cur] && !T.cords[T.cur].shut ? T.cords[T.cur].pts.length-1 : -1; tDraw(); store(); } };
+$('tDel').onclick = () => { const c = cord(); if (!c || T.sel < 0) return; snap(); c.pts.splice(T.sel, 1); if (c.shut && c.pts.length < 3) c.shut = false; if (!c.pts.length) { T.cords.splice(T.cur, 1); T.cur = Math.max(0, T.cords.length-1); } T.sel = cord() && !cord().shut ? cord().pts.length-1 : -1; tDraw(); store(); };
+$('tShut').onclick = () => { snap(); cord().shut = true; T.sel = -1; tDraw(); store(); };
+$('tNew').onclick = () => { snap(); T.cords.push({ pts: [], shut: false }); T.cur = T.cords.length-1; T.sel = -1; tDraw(); $('tMsg').textContent = 'Tap along the next cord.'; };
+$('tClear').onclick = () => { snap(); T.cords = []; T.cur = 0; T.sel = -1; T.img = null; T.iw = 1000; T.ih = 750; tDraw(); store(); };
+$('tInZ').onclick = () => tZoom(T.z*1.5); $('tOutZ').onclick = () => tZoom(T.z/1.5);
+function tZoom(z) { const o = $('stage'), cx = (o.scrollLeft+o.clientWidth/2)/o.scrollWidth, cy = (o.scrollTop+o.clientHeight/2)/o.scrollHeight; T.z = clamp(z, 1, 6); if (T.z < 1.1) T.z = 1; tDraw(true); o.scrollLeft = cx*o.scrollWidth-o.clientWidth/2; o.scrollTop = cy*o.scrollHeight-o.clientHeight/2; }
+$('tEven').onchange = tResult; $('tFlip').onchange = tResult;
+$('tPick').onclick = () => $('tFile').click();
+$('tFile').onchange = () => { const f = $('tFile').files[0]; if (!f) return; const r = new FileReader(); r.onload = () => { const im = new Image(); im.onload = () => { const k = Math.min(1, 1800/Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = Math.round(im.width*k); c.height = Math.round(im.height*k); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); T.img = c.toDataURL('image/jpeg', 0.85); T.iw = c.width; T.ih = c.height; T.z = 1; tDraw(); }; im.onerror = () => { $('tMsg').textContent = 'That picture could not be opened. Try a JPEG or PNG.'; }; im.src = r.result; }; r.readAsDataURL(f); $('tFile').value = ''; };
+$('tSave').onclick = () => {
+  if (!T.out) return; const k = { id: 'm'+Date.now().toString(36), fam: 'mine', name: $('tName').value.trim() || 'My knot'+(mine.length ? ' '+(mine.length+1) : ''), gen: 'traced', p: T.out.p, flip: T.out.flip, note: 'Traced from a picture.' };
+  mine.unshift(k); choose(k.id); catalog(); $('trace').hidden = true; scrollTo({ top: $('bench').offsetTop, behavior: calm });
+};
+new ResizeObserver(() => { if (!$('trace').hidden) tDraw(true); }).observe($('stage'));
+
+/* ---------- start ---------- */
+function start(d) {
+  let s = d && d.st ? d : null; if (!s) try { s = JSON.parse(localStorage.getItem(KEY)); } catch (e) { s = null; }
+  if (s) { mine = (s.mine || []).map(clean).filter(Boolean); Object.keys(st).forEach(k => { if (s.st && typeof s.st[k] !== 'undefined') st[k] = s.st[k]; }); if (!all().some(k => k.id === st.id)) { st.id = C.list[0].id; st.p = null; } }
+  try { if (s && s.trace && s.trace.cords) { T.cords = s.trace.cords; T.cur = Math.max(0, T.cords.length-1); $('tName').value = s.trace.name || ''; $('trace').hidden = !s.trace.open; } if (!s) natural('w'); render(); }
+  catch (e) { Object.assign(st, { id: C.list[0].id, p: null, w: 14, h: 9, dia: 0.375, times: 4 }); natural('w'); render(); }
+  setZoom(1); tDraw(); catalog();
+}
+if (window.claude?.hot?.ready) window.claude.hot.ready(start); else start(window.claude?.hot?.data);
+}
+
+</script>
+</body>
+</html>
